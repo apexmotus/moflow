@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<title>PRDF Admin Console — Administrator&rsquo;s Manual</title>
+<style>
+  @page { size: A4; margin: 15mm 14mm 17mm; }
+
+  :root {
+    --brand: #1e40af;
+    --brand-dark: #1e3a8a;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: #cbd5e1;
+    --soft: #f1f5f9;
+    --warn: #b45309;
+    --danger: #b91c1c;
+    --ok: #166534;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.48;
+    color: var(--ink);
+  }
+
+  h1, h2, h3, h4 { line-height: 1.24; margin: 0 0 .35em; }
+  h2 { font-size: 15pt; color: var(--brand-dark); border-bottom: 2px solid var(--brand); padding-bottom: .22em; margin-top: 0; }
+  h3 { font-size: 11.3pt; color: var(--brand-dark); margin-top: 1.05em; }
+  h4 { font-size: 10.2pt; margin-top: .85em; }
+  p  { margin: 0 0 .55em; }
+  ul, ol { margin: 0 0 .65em; padding-left: 1.15em; }
+  li { margin-bottom: .2em; }
+
+  section.sheet { page-break-before: always; }
+
+  table { width: 100%; border-collapse: collapse; margin: .45em 0 .85em; font-size: 9pt; }
+  th, td { border: 1px solid var(--line); padding: 4.5px 6.5px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  figure { margin: .65em 0 .95em; page-break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid var(--line); border-radius: 3px; display: block; }
+  figcaption { font-size: 8.4pt; color: var(--muted); margin-top: .32em; font-style: italic; }
+
+  .note { border-left: 3px solid var(--brand); background: var(--soft); padding: .5em .75em; margin: .6em 0; font-size: 9.3pt; page-break-inside: avoid; }
+  .note.warn   { border-left-color: var(--warn);   background: #fffbeb; }
+  .note.danger { border-left-color: var(--danger); background: #fef2f2; }
+  .note strong { color: var(--brand-dark); }
+  .note.warn strong { color: var(--warn); }
+  .note.danger strong { color: var(--danger); }
+
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; background: var(--soft); padding: 0 3px; border-radius: 2px; }
+  pre  { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 8.6pt; background: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: .55em .7em; overflow-x: auto; margin: .5em 0 .8em; }
+
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; }
+  .cover .eyebrow { letter-spacing: .18em; text-transform: uppercase; font-size: 9.5pt; color: var(--brand); font-weight: 700; }
+  .cover h1 { font-size: 29pt; color: var(--brand-dark); margin: .22em 0 .1em; }
+  .cover .sub { font-size: 12.5pt; color: var(--muted); margin-bottom: 2em; }
+  .cover dl { display: grid; grid-template-columns: 42mm 1fr; gap: .32em 0; font-size: 10pt; border-top: 2px solid var(--brand); padding-top: .9em; }
+  .cover dt { color: var(--muted); }
+  .cover dd { margin: 0; font-weight: 600; }
+
+  .toc { column-count: 2; column-gap: 10mm; font-size: 9.4pt; }
+  .toc div { break-inside: avoid; margin-bottom: .18em; }
+  .toc .n { display: inline-block; width: 7mm; color: var(--muted); }
+
+  .sigbox { border: 1px solid var(--line); border-radius: 4px; padding: .85em 1em; margin-top: .75em; page-break-inside: avoid; }
+  .sigbox h4 { margin-top: 0; }
+  .sigrow { display: grid; grid-template-columns: 36mm 1fr; gap: .1em 0; margin-bottom: .9em; align-items: end; }
+  .sigrow span { color: var(--muted); font-size: 9.4pt; }
+  .sigline { border-bottom: 1px solid #94a3b8; height: 8mm; }
+  .checklist td:first-child { width: 8mm; text-align: center; font-size: 11pt; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<div class="cover">
+  <p class="eyebrow">People's Republic Development Fund</p>
+  <h1>Admin Console<br>Administrator&rsquo;s Manual</h1>
+  <p class="sub">A complete guide to running the PRDF Loan Management System</p>
+  <dl>
+    <dt>Document</dt><dd>Admin Console — Administrator&rsquo;s Manual</dd>
+    <dt>Date</dt><dd>1 October 2026</dd>
+    <dt>Audience</dt><dd>SuperAdmin and Admin users</dd>
+    <dt>Web address</dt><dd>https://prdf-admin.vercel.app</dd>
+    <dt>Companion</dt><dd>PRDF Client Portal — User Manual</dd>
+    <dt>Purpose</dt><dd>Operating manual and acceptance record</dd>
+  </dl>
+  <p style="margin-top:2.2em;font-size:9pt;color:var(--muted)">
+    Every screenshot was captured from the working system by walking a real application
+    from submission to disbursement. Figures are test data. Personal data on the
+    User Access screen has been masked.
+  </p>
+</div>
+
+<!-- ======================= CONTENTS ======================= -->
+<section class="sheet">
+<h2>Contents</h2>
+<div class="toc">
+  <div><span class="n">1</span> About this manual</div>
+  <div><span class="n">2</span> The system at a glance</div>
+  <div><span class="n">3</span> Roles and what each can do</div>
+  <div><span class="n">4</span> Signing in and access control</div>
+  <div><span class="n">5</span> The application lifecycle</div>
+  <div><span class="n">6</span> Dashboard</div>
+  <div><span class="n">7</span> Pipeline</div>
+  <div><span class="n">8</span> The case file — Overview</div>
+  <div><span class="n">9</span> Documents tab</div>
+  <div><span class="n">10</span> Advancing a case</div>
+  <div><span class="n">11</span> Pricing tab and the risk grade</div>
+  <div><span class="n">12</span> The credit model in full</div>
+  <div><span class="n">13</span> Money tab — disbursement</div>
+  <div><span class="n">14</span> Money tab — repayments</div>
+  <div><span class="n">15</span> History, Tasks, Notes, Advisory</div>
+  <div><span class="n">16</span> Loans and Portfolio</div>
+  <div><span class="n">17</span> Reports</div>
+  <div><span class="n">18</span> User Access</div>
+  <div><span class="n">19</span> My Profile and notifications</div>
+  <div><span class="n">20</span> What the client sees</div>
+  <div><span class="n">21</span> Your action, their screen</div>
+  <div><span class="n">22</span> After approval — the client's loan</div>
+  <div><span class="n">23</span> What you can change yourself</div>
+  <div><span class="n">24</span> Things to be aware of</div>
+  <div><span class="n">25</span> Acceptance and sign-off</div>
+</div>
+
+<h3 style="margin-top:2em">How to use this manual</h3>
+<p><strong>Read Sections 2–5 once</strong> before you start. They explain how the system is put together and who is allowed to do what. <strong>Sections 6–19 are your day-to-day reference</strong>, following the console screen by screen in the order you will meet them. <strong>Sections 20–22 show the applicant’s side</strong> of everything you do, so you can help a client who is looking at a different screen from yours. <strong>Section 23</strong> covers the settings PRDF can change without a developer. <strong>Section 24</strong> is what to be aware of, and <strong>Section 25</strong> is the acceptance record.</p>
+<p>You need no technical knowledge to use this manual or the console. Where something is handled by PRDF’s technical contact rather than by you, it says so.</p>
+
+<div class="note">
+  <strong>One application runs through the whole manual.</strong> Blue Harvest Aquaculture (Pty) Ltd — R750 000 over 12 months — was taken all the way from submission to payout to produce these screenshots. You can follow that same case from Section 7 through to Section 14 and watch the numbers agree at every step.
+</div>
+
+</section>
+
+<!-- ======================= 1 ======================= -->
+<section class="sheet">
+<h2>1. About this manual</h2>
+
+<p>This manual describes the PRDF Admin Console as a SuperAdmin sees it &mdash; which is all of it. It covers every screen, every tab and every control, in the order you will meet them, together with the rules behind them.</p>
+
+<p>It assumes no technical knowledge. If you can use email and a web browser, you can use this console and you can follow this manual. Where something is genuinely out of your hands and belongs to PRDF&rsquo;s technical contact, the manual says so plainly rather than leaving you to discover it.</p>
+
+<p>Some rules in this manual are suggestions and some are absolute. Where a rule is absolute &mdash; where the system will simply refuse, no matter who you are &mdash; it is marked as such, because knowing the difference saves you from arguing with a screen that is never going to give way.</p>
+
+<h3>1.1 What a SuperAdmin can do that others cannot</h3>
+<ul>
+  <li>See every case regardless of who it is assigned to</li>
+  <li>Move a case to any stage, stepping in for the role that normally owns that stage</li>
+  <li>Grant and remove roles, including Admin</li>
+  <li>Reset someone&rsquo;s two-step sign-in, so they can set it up again on a new phone</li>
+  <li>Move money &mdash; pay out a loan and record repayments against it</li>
+  <li>Read every report, and the full history of who did what</li>
+</ul>
+
+<div class="note warn">
+  <strong>Stepping in for another role is a SuperAdmin-only power, and the one to treat with respect.</strong> You can move a case forward even when the person whose job it is has not yet signed it off. The system will not stop you, and it will record permanently that it was you who did it. Use this when something genuinely has to be unblocked &mdash; somebody is away, or a case is stuck &mdash; and not simply to save a colleague a telephone call. Every stage exists because somebody is accountable for it.
+</div>
+
+<h3>1.2 Other documents</h3>
+<p>Two of these are written for readers like you. The rest are technical records kept alongside the system, listed here so you know they exist and can ask for them if a question goes beyond this manual.</p>
+<table>
+  <tr><th style="width:62mm">Document</th><th>Covers</th></tr>
+  <tr><td><strong>PRDF Client Portal — User Manual</strong></td><td>The applicant's side in full. Sections 20&ndash;22 of this manual summarise it</td></tr>
+  <tr><td><strong>The credit model</strong></td><td>How interest, fees and penalties are worked out, and why</td></tr>
+  <tr><td>Role definitions</td><td>The formal list of roles and what each may do</td></tr>
+  <tr><td>Testing guide</td><td>Step-by-step walkthroughs and the test accounts to use</td></tr>
+  <tr><td>Operations and support notes</td><td>For PRDF's technical contact: how the system is run and what to do when it misbehaves</td></tr>
+</table>
+
+<h3 style="margin-top:1.6em">1.3 Short forms used in this manual</h3>
+<p>These appear on screen as well as in this document, so they are worth knowing. Everything else is written out in full.</p>
+<table>
+  <tr><th style="width:26mm">Short form</th><th style="width:52mm">Stands for</th><th>What it means here</th></tr>
+  <tr><td><strong>PRDF</strong></td><td>People&rsquo;s Republic Development Fund</td><td>The lender &mdash; you</td></tr>
+  <tr><td><strong>SLA</strong></td><td>Service Level Agreement</td><td>The time standard a case is expected to be dealt with in. A case past it is flagged as <em>SLA Breached</em></td></tr>
+  <tr><td><strong>NFS</strong></td><td>Non-Financial Support</td><td>Mentorship, training and compliance help given to a client alongside the loan</td></tr>
+  <tr><td><strong>MFA</strong></td><td>Multi-Factor Authentication</td><td>Two-step sign-in &mdash; a password plus a code from a phone</td></tr>
+  <tr><td><strong>POPIA</strong></td><td>Protection of Personal Information Act</td><td>South African law governing how personal information is handled</td></tr>
+  <tr><td><strong>CIPC</strong></td><td>Companies and Intellectual Property Commission</td><td>Where a business is registered; the source of a registration certificate</td></tr>
+  <tr><td><strong>CSD</strong></td><td>Central Supplier Database</td><td>The government supplier register; applicants upload their report from it</td></tr>
+  <tr><td><strong>SARS</strong></td><td>South African Revenue Service</td><td>The tax authority; the source of a tax clearance certificate</td></tr>
+  <tr><td><strong>PO</strong></td><td>Purchase Order</td><td>A confirmed order from a buyer, used as the basis for purchase-order funding</td></tr>
+  <tr><td><strong>XLSX</strong></td><td>Excel Workbook</td><td>A spreadsheet file. <em>Export Excel</em> downloads data that opens directly in Excel, with amounts as numbers and dates as dates</td></tr>
+  <tr><td><strong>PDF</strong></td><td>Portable Document Format</td><td>The standard document format applicants upload in</td></tr>
+  <tr><td><strong>SMS</strong></td><td>Short Message Service</td><td>A text message</td></tr>
+</table>
+</section>
+
+<!-- ======================= 2 ======================= -->
+<section class="sheet">
+<h2>2. The system at a glance</h2>
+
+<p>There are two websites. <strong>You use one of them; your applicants use the other.</strong> They show different things to different people, but they are both looking at the same single set of records &mdash; so the moment you change something, the applicant sees the result, and the moment they upload something, it is waiting for you.</p>
+
+<table>
+  <tr><th style="width:34mm">Website</th><th>Address</th><th>Who signs in</th></tr>
+  <tr><td><strong>Admin Console</strong></td><td>prdf-admin.vercel.app</td><td>PRDF staff. This manual is about this one.</td></tr>
+  <tr><td><strong>Client Portal</strong></td><td>prdf-lms.vercel.app</td><td>Applicants and borrowers. Covered in Sections 20&ndash;22, and in its own manual.</td></tr>
+</table>
+
+<div class="note">
+  <strong>Staff and applicants can never cross over.</strong> A member of staff cannot sign in to the client portal, and an applicant cannot sign in to the console &mdash; not even by typing in the other address. The two are kept separate on purpose.
+</div>
+
+<h3>2.1 How the system decides what you are allowed to do</h3>
+<p>What you can see and do is decided by the <strong>roles</strong> on your account, which Section 3 explains. When you sign in, the system looks up your roles and shapes the console around them: screens you have no business seeing are not in your menu, and buttons you are not entitled to press are not on your screen.</p>
+
+<div class="note">
+  <strong>Hiding a button is not the same as preventing an action, and the system knows that.</strong> Every rule in this manual is checked a second time by the records themselves, underneath the screens. So a rule such as &ldquo;only Finance may pay out&rdquo; is not merely a button that has been hidden from you &mdash; the payment would be refused even if the button were somehow pressed. When this manual says something is refused or blocked, it means genuinely refused, not just discouraged.</p>
+</div>
+
+<h3>2.2 Where uploaded documents are kept</h3>
+<p>Documents an applicant uploads are held in private storage, separate from the records that describe them. Nobody can reach a file by guessing its address. Each time you click <strong>View</strong>, the system creates a fresh, private link that works for a few minutes and then stops working, which is why a link you copied earlier will not open later &mdash; open the document from the case again instead.</p>
+
+<h3>2.3 The system can serve more than one lender</h3>
+<p>The platform was built so that other lenders could run on it alongside PRDF, each with its own branding, its own eligibility wording and its own web address. For PRDF this changes nothing day to day. It is worth knowing only because it explains why the branding and some of the public wording are treated as settings rather than as part of the pages themselves.</p>
+</section>
+
+<!-- ======================= 3 ======================= -->
+<section class="sheet">
+<h2>3. Roles and what each can do</h2>
+
+<p>There are eight workflow roles, plus management and administrative roles, plus the client.</p>
+
+<h3>3.1 Workflow roles</h3>
+<p>Each owns one stage of the review chain and sees only the cases assigned to them.</p>
+<table>
+  <tr><th style="width:38mm">Role</th><th>Owns the stage</th><th>Responsible for</th></tr>
+  <tr><td>Intake Clerk</td><td>Submitted</td><td>Confirming intake and mandatory documents</td></tr>
+  <tr><td>Program Officer</td><td>Screening</td><td>Initial screening and compliance checks</td></tr>
+  <tr><td>Risk Analyst</td><td>Due Diligence</td><td>Financial and risk assessment — <strong>sets the risk grade</strong></td></tr>
+  <tr><td>Review Committee</td><td>Evaluation</td><td>Viability and mandate alignment</td></tr>
+  <tr><td>Program Manager</td><td>Evaluation (shared)</td><td>Decision-making; may decline at any stage</td></tr>
+  <tr><td>Board</td><td>Approved</td><td>Authorising funding; may decline at any stage</td></tr>
+  <tr><td>Legal</td><td>Board Approved</td><td>Generating and issuing the loan agreement</td></tr>
+  <tr><td>Finance Officer</td><td>Contracting, Disbursed, In Repayment</td><td>Paying out and recording repayments</td></tr>
+</table>
+
+<h3>3.2 Management and administrative roles</h3>
+<table>
+  <tr><th style="width:38mm">Role</th><th>What it means</th></tr>
+  <tr><td>SuperAdmin</td><td>Everything, including granting Admin and resetting MFA</td></tr>
+  <tr><td>Admin</td><td>Full case access and any transition; manages user roles</td></tr>
+  <tr><td>Program Manager, Board</td><td>Full case visibility, reports and audit</td></tr>
+  <tr><td>Client</td><td>The applicant. Cannot enter the console at all</td></tr>
+</table>
+
+<h3>3.3 The rules that matter</h3>
+<ul>
+  <li><strong>Only Finance Officer, Admin and SuperAdmin may move money.</strong> Anyone else who attempts to pay out or record a repayment is refused.</li>
+  <li><strong>Only a SuperAdmin may grant Admin.</strong></li>
+  <li><strong>The Client role cannot be assigned from the console at all</strong> — it is granted when someone registers in the portal. This is deliberate: a staff member must not be able to turn a colleague into a borrower.</li>
+  <li><strong>A Client-only user is blocked from the console</strong>, and a user with no Client role is blocked from the portal.</li>
+  <li>Stage workers see only cases assigned to them. Management roles see everything.</li>
+</ul>
+</section>
+
+<!-- ======================= 4 ======================= -->
+<section class="sheet">
+<h2>4. Signing in and access control</h2>
+
+<figure>
+  <img src="screenshots/admin-manual/01-sign-in.jpg" alt="Admin console sign-in">
+  <figcaption>Figure 1 — The console sign-in. Staff accounts are created by an administrator; there is no self-registration.</figcaption>
+</figure>
+
+<p>Sign in with your PRDF email address and password. Your session persists across browser restarts and expires after a period of inactivity. <strong>Logout</strong> is at the top right of every screen.</p>
+
+<h3>4.1 If someone cannot get in</h3>
+<table>
+  <tr><th style="width:62mm">Symptom</th><th>Cause and fix</th></tr>
+  <tr><td>"Access restricted" after signing in</td><td>The account has no internal role — only <strong>Client</strong>. Grant them a role in User Access (Section 18)</td></tr>
+  <tr><td>Sign-in rejected</td><td>Wrong password, or the account does not exist. Staff accounts are created by an administrator</td></tr>
+  <tr><td>Signed in but every page fails to load</td><td>The console cannot reach the system behind it. This is one for PRDF&rsquo;s technical contact, not something you can fix from the console</td></tr>
+  <tr><td>Locked out of a second factor</td><td>Use <strong>Reset MFA</strong> in User Access so they can enrol a new device</td></tr>
+</table>
+
+<h3>4.2 Layout</h3>
+<p>The left sidebar holds the six destinations: <strong>Dashboard, Pipeline, Loans, Portfolio, Reports, User Access</strong>. The top bar shows who you are signed in as, an alerts bell, your <strong>Profile</strong>, and <strong>Logout</strong>. A breadcrumb above the page title shows where you are.</p>
+
+<div class="note">
+  <strong>What you see depends on your roles.</strong> A Finance Officer does not see User Access; a stage worker sees a shorter Pipeline. This manual describes the SuperAdmin view, which is the complete one.
+</div>
+</section>
+
+<!-- ======================= 5 ======================= -->
+<section class="sheet">
+<h2>5. The application lifecycle</h2>
+
+<p>Every application moves through a fixed sequence of eleven stages. The rail at the top of each case shows where it is.</p>
+
+<pre>Draft → Submitted → Screening → Due Diligence → Evaluation → Approved
+      → Board Approved → Contracting → Disbursed → In Repayment → Closed</pre>
+
+<p>Two branches leave the main line at almost any point:</p>
+<ul>
+  <li><strong>Info Requested</strong> — more is needed from the applicant. Returns to Submitted or Screening once supplied.</li>
+  <li><strong>Rejected</strong> — the application is declined. Available from every stage up to Contracting.</li>
+</ul>
+
+<h3>5.1 Who may advance what</h3>
+<table>
+  <tr><th style="width:34mm">From stage</th><th>Next</th><th>Owned by</th></tr>
+  <tr><td>Draft</td><td>Submitted</td><td>The applicant</td></tr>
+  <tr><td>Submitted</td><td>Screening, Info Requested, Rejected</td><td>Intake Clerk</td></tr>
+  <tr><td>Screening</td><td>Due Diligence, Info Requested, Rejected</td><td>Program Officer</td></tr>
+  <tr><td>Due Diligence</td><td>Evaluation, Info Requested, Rejected</td><td>Risk Analyst</td></tr>
+  <tr><td>Evaluation</td><td>Approved, Rejected</td><td>Review Committee / Program Manager</td></tr>
+  <tr><td>Approved</td><td>Board Approved, Rejected</td><td>Board</td></tr>
+  <tr><td>Board Approved</td><td>Contracting, Rejected</td><td>Legal</td></tr>
+  <tr><td>Contracting</td><td>Disbursed</td><td>Finance Officer</td></tr>
+  <tr><td>Disbursed</td><td>In Repayment</td><td>Finance Officer</td></tr>
+  <tr><td>In Repayment</td><td>Closed</td><td>Finance Officer</td></tr>
+</table>
+
+<div class="note danger">
+  <strong>Skipping a stage is genuinely impossible, not merely hidden.</strong> You cannot move a case from Submitted straight to Approved by any route at all — the records themselves refuse it. The dropdown only ever offers the moves that are permitted from the stage the case is in now.
+</div>
+
+<h3>5.2 Two gates worth knowing</h3>
+<ul>
+  <li><strong>Submission</strong> requires every required document type to be present. This is genuinely enforced, not just discouraged.</li>
+  <li><strong>Approval</strong> requires every required document to be <em>Verified</em>, not merely uploaded. This is the single most common reason an approval is refused — see Section 9.</li>
+</ul>
+
+<h3>5.3 When the loan record is created</h3>
+<p>The loan is created when the case reaches <strong>Board Approved</strong>, in <strong>Pending Disbursement</strong> status. That is the moment the rate, days financed and fees are fixed — see Section 11.</p>
+</section>
+
+<!-- ======================= 6 ======================= -->
+<section class="sheet">
+<h2>6. Dashboard</h2>
+
+<figure>
+  <img src="screenshots/admin-manual/02-dashboard.jpg" alt="Admin dashboard">
+  <figcaption>Figure 2 — The dashboard. Four counters, your assigned queue, and tasks due today.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:36mm">Counter</th><th>What it counts</th></tr>
+  <tr><td>Pipeline Cases</td><td>Every open case you can see</td></tr>
+  <tr><td>In Review</td><td>Cases between Screening and Evaluation</td></tr>
+  <tr><td>Info Requested</td><td>Cases waiting on the applicant — these are stalled and need chasing</td></tr>
+  <tr><td>SLA Breached</td><td>Cases sitting longer than the service standard. Highlighted amber</td></tr>
+</table>
+
+<p><strong>Assigned Queue</strong> lists the cases you can act on, newest first, each with its amount, when it last moved, and its status. Click any row to open it. <strong>Tasks Due Today</strong> shows action items assigned to you (Section 15).</p>
+
+<div class="note">
+  <strong>Read the SLA counter daily.</strong> It is the only place the console volunteers that work is ageing. A case can sit correctly assigned and entirely untouched for weeks without anything else flagging it.
+</div>
+</section>
+
+<!-- ======================= 7 ======================= -->
+<section class="sheet">
+<h2>7. Pipeline</h2>
+
+<figure>
+  <img src="screenshots/admin-manual/03-pipeline.jpg" alt="Pipeline with status filters">
+  <figcaption>Figure 3 — Pipeline. Search by purpose or applicant; filter by stage with the chips.</figcaption>
+</figure>
+
+<p>Pipeline is the full case list. The filter chips are <strong>All open, Screening, Due Diligence, Evaluation, Info Requested, Approved, Contracting</strong> and <strong>SLA Breached</strong>. Cases past their service standard carry a red <em>SLA breached · n days</em> badge.</p>
+
+<div class="note">
+  <strong>How a case is named.</strong> Every case reads <em>{business name} {applicant's first name} {application date}</em> — "Blue Harvest Aquaculture (Pty) Ltd Test 4 Sep 2026". The name is derived from the record, never stored, so it cannot drift from the client it describes, and the loan inherits it when the application is booked. Pipeline, the case file, My Loans and the applicant's own list therefore all call the same deal the same thing.
+  <br><br>
+  Before this, a case was labelled with whatever free text the applicant typed into <em>"tell us more about how you'll use the funds"</em>. Older screenshots and any notes written before 28 September 2026 may still refer to cases that way.
+</div>
+
+<h3>7.1 The preview drawer</h3>
+
+<figure>
+  <img src="screenshots/admin-manual/04-case-preview.jpg" alt="Case preview drawer">
+  <figcaption>Figure 4 — Clicking a row opens a preview: applicant, amount, reference, and the lifecycle rail.</figcaption>
+</figure>
+
+<p>The preview is for triage — checking where something is without losing your place in the list. <strong>Open full case →</strong> goes to the case file; <strong>View documents</strong> jumps straight to its Documents tab.</p>
+</section>
+
+<!-- ======================= 8 ======================= -->
+<section class="sheet">
+<h2>8. The case file — Overview</h2>
+
+<figure>
+  <img src="screenshots/admin-manual/05-case-overview.jpg" alt="Case overview">
+  <figcaption>Figure 5 — The case file. Lifecycle rail across the top, guidance and actions on the left, eight tabs on the right.</figcaption>
+</figure>
+
+<p>Every case has the same three parts.</p>
+
+<h3>8.1 The lifecycle rail</h3>
+<p>Eleven numbered stages. Completed stages carry a tick, the current one is highlighted, the rest are greyed. This is the authoritative view of where a case stands.</p>
+
+<h3>8.2 The left rail</h3>
+<p>The top card is <strong>stage-aware guidance</strong> — it changes as the case moves, and tells you what this stage expects. Beneath it, <strong>Case actions</strong>:</p>
+<table>
+  <tr><th style="width:38mm">Control</th><th>What it does</th></tr>
+  <tr><td>Assign to</td><td>Assigns the case to a staff member. Click <strong>Save assignment</strong> to apply</td></tr>
+  <tr><td>Change status</td><td>Offers only the transitions legal from the current stage</td></tr>
+  <tr><td>Status note</td><td>Optional, but see the advice in Section 10</td></tr>
+  <tr><td>Update status</td><td>Applies the transition</td></tr>
+  <tr><td>Request info</td><td>Sends the case back to the applicant with a note saying what is missing</td></tr>
+</table>
+
+<h3>8.3 The applicant's financial profile</h3>
+<p>Below the loan details, the Overview tab shows what the applicant entered at Step 2 of their own application:</p>
+<table>
+  <tr><th style="width:44mm">Field</th><th>What to read into it</th></tr>
+  <tr><td>Monthly revenue</td><td>Self-reported average. Check it against the bank statements on the Documents tab rather than taking it at face value</td></tr>
+  <tr><td>Time in operation</td><td>Shown as, for example, <em>4 years 6 months</em>. <em>Less than a month</em> means they answered zero to both — a genuinely new business, not missing data. A dash means the question was never asked, which is the case for every application created before 8 October 2026</td></tr>
+  <tr><td>Employees</td><td>Includes the owner-operator</td></tr>
+  <tr><td>Bank</td><td>Chosen from a fixed list. Should match the bank statements supplied</td></tr>
+</table>
+
+<h3>8.4 The eight tabs</h3>
+<table>
+  <tr><th style="width:30mm">Tab</th><th>Contents</th><th style="width:16mm">Section</th></tr>
+  <tr><td>Overview</td><td>Applicant, business, amount, term, purpose, the applicant's financial profile, dates</td><td>8</td></tr>
+  <tr><td>Documents</td><td>Uploaded documents, inline viewer, verify and reject</td><td>9</td></tr>
+  <tr><td>Pricing</td><td>Credit-model quote and the risk grade decision</td><td>11</td></tr>
+  <tr><td>Money</td><td>Disbursement, repayments, schedule</td><td>13–14</td></tr>
+  <tr><td>Tasks</td><td>Action items against the case</td><td>15</td></tr>
+  <tr><td>Notes</td><td>Internal notes</td><td>15</td></tr>
+  <tr><td>History</td><td>Full audit trail of transitions</td><td>15</td></tr>
+  <tr><td>Advisory (NFS)</td><td>Non-financial support sessions logged</td><td>15</td></tr>
+</table>
+</section>
+
+<!-- ======================= 9 ======================= -->
+<section class="sheet">
+<h2>9. Documents tab</h2>
+
+<figure>
+  <img src="screenshots/admin-manual/06-documents-verify.jpg" alt="Documents tab with inline PDF viewer">
+  <figcaption>Figure 6 — The Documents tab. Chips across the top are the document types; the selected one opens in an inline viewer.</figcaption>
+</figure>
+
+<p>Each chip carries a status dot. Selecting one loads the file in a viewer so you can read it without downloading. Beneath the viewer: <strong>Download</strong>, <strong>Full screen</strong>, <strong>Verify</strong> and <strong>Reject</strong>.</p>
+
+<h3>9.1 The ten required documents</h3>
+<table>
+  <tr><th style="width:62mm">Document</th><th>Several files?</th></tr>
+  <tr><td>ID Document</td><td>No</td></tr>
+  <tr><td>Proof of Address</td><td>No</td></tr>
+  <tr><td>Company Registration (CIPC)</td><td>No</td></tr>
+  <tr><td>Tax Clearance</td><td>No</td></tr>
+  <tr><td>Bank Statements (last 3 months)</td><td>Yes</td></tr>
+  <tr><td>2 Years Annual Financial Statements and Management Accounts</td><td>No</td></tr>
+  <tr><td>Vendor Quotations (3x)</td><td>Yes</td></tr>
+  <tr><td>Central Supplier Database (CSD) Reports</td><td>No</td></tr>
+  <tr><td>Purchase Order / Short Term Contracts</td><td>No</td></tr>
+  <tr><td>Trade Reference</td><td>No</td></tr>
+</table>
+
+<h3>9.2 Verifying</h3>
+
+<figure>
+  <img src="screenshots/admin-manual/07-document-verified.jpg" alt="A verified document">
+  <figcaption>Figure 7 — After verifying: the badge turns green, the chip dot turns green, and only <strong>Reject</strong> remains.</figcaption>
+</figure>
+
+<div class="note danger">
+  <strong>Approval is blocked until every required document is Verified.</strong> Uploaded is not enough. When you try to move a case to Approved, the system checks that every required document has at least one <em>Verified</em> copy, and refuses the move if any is missing. If an approval is rejected and the reason is not obvious, this is almost always why.
+</div>
+
+<h3>9.3 Rejecting a document</h3>
+<p><strong>Reject</strong> marks a document as not accepted. The applicant sees the rejected badge against that document in their portal and can upload a replacement in its place — the slot stays open until they do. Rejecting does not change the case status and does not, on its own, notify them; see 21.2 for what they actually see.</p>
+
+<h3>9.4 Requesting a document</h3>
+<p>Rejecting handles a document that arrived and was not good enough. <strong>Request document</strong> handles the other case — something that never arrived at all, or something that is on no checklist.</p>
+
+<figure>
+  <img src="screenshots/admin-manual/28-request-document-modal.jpg" alt="The Request a document dialog">
+  <figcaption>Figure 8 — <strong>Request document</strong> sits at the top of the Documents tab. The dialog names the document, says where to find it, and fixes the file type the applicant may upload.</figcaption>
+</figure>
+
+<p>The dialog has four fields:</p>
+<table>
+  <tr><th style="width:32mm">Field</th><th>What it does</th></tr>
+  <tr>
+    <td><strong>Document type</strong></td>
+    <td>One of the ten checklist types, or <strong>Other (not on this list)</strong>. A type with a request already open is shown as <em>"— already requested"</em> so you do not stack two asks for the same thing.</td>
+  </tr>
+  <tr>
+    <td><strong>Document name</strong></td>
+    <td>Appears only for <strong>Other</strong>, and is required there. This is the name the applicant sees, so write it as they would recognise it — "Signed lease agreement", not "lease".</td>
+  </tr>
+  <tr>
+    <td><strong>Details</strong></td>
+    <td>Optional, shown to the applicant verbatim underneath the document name. Where to find it, or what it has to show.</td>
+  </tr>
+  <tr>
+    <td><strong>File type</strong></td>
+    <td>PDF, Word (.doc or .docx), or any accepted type. This sets what their upload box will accept, so choosing PDF for something only issued as a Word file will block them.</td>
+  </tr>
+</table>
+
+<div class="note warn">
+  <strong>Be specific, in the Details field.</strong> "Bank statements unclear — please upload the full three months including August" gets a useful answer. "More info needed" produces another round trip and another week. The Details field is the one the applicant actually reads.
+</div>
+
+<h4>What happens next</h4>
+<ul>
+  <li>The applicant gets an in-app notification and an upload slot on their status page — this is the whole point of the feature, and 21.1 shows it from their side.</li>
+  <li>The Documents tab tells you what you are waiting for: <em>"Waiting on the applicant for 1 requested document."</em></li>
+  <li>When they upload against the request it closes itself and links to the document they sent, which then goes through the normal Verify / Reject flow in 9.2 and 9.3.</li>
+  <li>If they later delete that document — which they can only do while the application is still a draft — the request reopens rather than sitting there claiming to be satisfied.</li>
+</ul>
+
+<figure>
+  <img src="screenshots/admin-manual/29-request-pending.jpg" alt="Documents tab waiting on the applicant">
+  <figcaption>Figure 9 — An open request. The banner names what is outstanding; the request stays visible until it is fulfilled or withdrawn.</figcaption>
+</figure>
+
+<div class="note">
+  <strong>Requesting a document does not move the case.</strong> It stays in whatever stage it was in. This is deliberate — a reviewer can ask for a payslip without parking the whole application in Info Requested, and an ask the applicant cannot see never gets answered. Use <strong>Request info</strong> in the left rail when you do want the case to stop and the status to say so.
+</div>
+
+<h4>Withdrawing a request</h4>
+<p>A request you raised in error is <strong>cancelled</strong>, not deleted. It stays on the case as part of its history, and the audit trail records both <strong>CreateDocumentRequest</strong> and <strong>CancelDocumentRequest</strong> against your name. There is no way to erase one, by design.</p>
+</section>
+
+<!-- ======================= 10 ======================= -->
+<section class="sheet">
+<h2>10. Advancing a case</h2>
+
+<figure>
+  <img src="screenshots/admin-manual/08-assign-and-advance.jpg" alt="Assigning and changing status">
+  <figcaption>Figure 10 — Assign the case, choose the next status, add a note, then <strong>Update status</strong>.</figcaption>
+</figure>
+
+<h3>10.1 The sequence</h3>
+<ol>
+  <li>Assign the case to whoever owns the next stage, and click <strong>Save assignment</strong>.</li>
+  <li>Choose the next status from <strong>Change status</strong>.</li>
+  <li>Write a status note saying what you checked and why you are moving it.</li>
+  <li>Click <strong>Update status</strong>.</li>
+</ol>
+
+<div class="note">
+  <strong>Write the note every time.</strong> It is optional and it is the single most valuable thing in the case file. The History tab becomes the audit trail of the decision — and when a case is queried months later, or reviewed externally, notes are the only record of <em>why</em>. "Approved at R750 000 over 12 months at 17.00% (Moderate). All required documents verified." takes ten seconds and answers every future question.
+</div>
+
+<h3>10.2 Through the stages</h3>
+
+<figure>
+  <img src="screenshots/admin-manual/09-stage-screening.jpg" alt="A case at Screening">
+  <figcaption>Figure 11 — Screening. The guidance reads "Check mandatory documents, then advance to Due Diligence." Assigned to the Program Officer.</figcaption>
+</figure>
+
+<figure>
+  <img src="screenshots/admin-manual/10-stage-due-diligence.jpg" alt="A case at Due Diligence">
+  <figcaption>Figure 12 — Due Diligence, assigned to the Risk Analyst. This is where the risk grade is set (Section 11).</figcaption>
+</figure>
+
+<figure>
+  <img src="screenshots/admin-manual/11-stage-evaluation.jpg" alt="A case at Evaluation">
+  <figcaption>Figure 13 — Evaluation: "Assess viability and alignment, then approve or decline."</figcaption>
+</figure>
+
+<h3>10.3 Approval, the Board, and contracting</h3>
+
+<figure>
+  <img src="screenshots/admin-manual/14-stage-approved.jpg" alt="A case at Approved">
+  <figcaption>Figure 14 — Approved. The guidance changes to "Board sign-off — awaiting the Board to authorise funding." The document verification gate was satisfied to get here.</figcaption>
+</figure>
+
+<figure>
+  <img src="screenshots/admin-manual/15-stage-board-approved.jpg" alt="A case at Board Approved">
+  <figcaption>Figure 15 — Board Approved. The loan record is created at this moment, in PendingDisbursement, priced at the saved risk grade. Legal now generates the agreement.</figcaption>
+</figure>
+
+<figure>
+  <img src="screenshots/admin-manual/16-stage-contracting.jpg" alt="A case at Contracting">
+  <figcaption>Figure 16 — Contracting. "Ready for payout" — the left rail now offers a direct link to the Money tab, where Finance pays out.</figcaption>
+</figure>
+</section>
+
+<!-- ======================= 11 ======================= -->
+<section class="sheet">
+<h2>11. Pricing tab and the risk grade</h2>
+
+<p>The Pricing tab does two different things, and the difference matters.</p>
+<ul>
+  <li>The <strong>quote</strong> is a calculator. It computes and shows; it stores nothing.</li>
+  <li>The <strong>risk grade decision</strong> is stored on the application, and is what the loan is actually booked at.</li>
+</ul>
+
+<figure>
+  <img src="screenshots/admin-manual/12-pricing-ungraded.jpg" alt="Pricing tab before grading">
+  <figcaption>Figure 17 — An ungraded case. Note the warning: "Not graded yet. Save a grade before approving, or the loan falls back to the legacy product rate."</figcaption>
+</figure>
+
+<h3>11.1 The inputs</h3>
+<table>
+  <tr><th style="width:36mm">Input</th><th>Notes</th></tr>
+  <tr><td>Principal (R)</td><td>Pre-filled from the requested amount</td></tr>
+  <tr><td>Days financed</td><td>Pre-filled from the term (365 ÷ 12 × months). <strong>Check it</strong> — it drives the interest</td></tr>
+  <tr><td>Risk grade</td><td>Low, Moderate, High or Worst. Sets the margin over Prime</td></tr>
+  <tr><td>Days late</td><td>For modelling a penalty. Leave at 0 for a normal quote</td></tr>
+</table>
+
+<h3>11.2 Saving the grade</h3>
+
+<figure>
+  <img src="screenshots/admin-manual/13-pricing-graded-quote.jpg" alt="Pricing tab after grading, with the full quote">
+  <figcaption>Figure 18 — Graded Moderate and quoted. The panel confirms "Saved as Moderate. The loan will be booked at this grade when the case is approved."</figcaption>
+</figure>
+
+<p>Choose the grade, click <strong>Calculate quote</strong> to check the numbers, then <strong>Save grade as …</strong>. The grade is stored against the application and audit-logged.</p>
+
+<div class="note danger">
+  <strong>Grade the case before it reaches Board Approved.</strong> The loan is created at that point, at whatever grade is stored. If nothing is stored, it falls back to the legacy flat product rate and the case is booked at the wrong price. The warning on an ungraded case exists for exactly this reason.
+</div>
+
+<div class="note">
+  <strong>The grade locks once the loan exists.</strong> After Board Approved the panel reads "This case is booked at … The grade is now fixed — a booked loan keeps the rate it was priced on," and the save button is disabled. A booked rate is a snapshot; re-grading afterwards would disagree with what the client was told.
+</div>
+</section>
+
+<!-- ======================= 12 ======================= -->
+<section class="sheet">
+<h2>12. The credit model in full</h2>
+
+<p>Four income streams, one of which only applies when a client pays late. Capital is never revenue.</p>
+
+<table>
+  <tr><th style="width:36mm">Component</th><th>Formula</th><th style="width:26mm">When</th></tr>
+  <tr><td>Interest</td><td>Principal × annual rate ÷ 365 × days financed</td><td>Over the term</td></tr>
+  <tr><td>Initiation fee</td><td>Flat R1 000</td><td>Once-off</td></tr>
+  <tr><td>Management fee</td><td>Principal × 3%</td><td>Once-off</td></tr>
+  <tr><td>Penalty</td><td>(Principal + interest) × 2% × (days late ÷ 30)</td><td>Only when late</td></tr>
+</table>
+
+<h3>12.1 The rate</h3>
+<p>Annual rate = <strong>Prime + the risk grade's margin</strong>. Prime is currently 10.5%.</p>
+<table>
+  <tr><th>Grade</th><th class="num">Margin</th><th class="num">Annual rate</th></tr>
+  <tr><td>Low</td><td class="num">5.0%</td><td class="num">15.5%</td></tr>
+  <tr><td>Moderate</td><td class="num">6.5%</td><td class="num">17.0%</td></tr>
+  <tr><td>High</td><td class="num">8.5%</td><td class="num">19.0%</td></tr>
+  <tr><td>Worst</td><td class="num">10.5%</td><td class="num">21.0%</td></tr>
+</table>
+
+<h3>12.2 Bullet, not amortising</h3>
+<p>Interest is simple, charged daily on the <em>full</em> principal, and frozen at maturity. There is no declining balance. The client makes <strong>one payment at maturity</strong> covering capital plus interest, so the repayment schedule has a single row.</p>
+
+<h3>12.3 Fees are deducted from the advance</h3>
+<p>The once-off fees are taken off the money paid out, not added to the schedule. This is why the model defines <em>total due to funder</em> as principal + interest and excludes fees.</p>
+
+<h3>12.4 The worked example</h3>
+<table>
+  <tr><th style="width:52mm">Item</th><th class="num" style="width:30mm">Amount</th><th>How</th></tr>
+  <tr><td>Principal</td><td class="num">R750 000,00</td><td>Requested</td></tr>
+  <tr><td>Annual rate</td><td class="num">17.00%</td><td>Prime 10.5% + Moderate 6.5%</td></tr>
+  <tr><td>Days financed</td><td class="num">365</td><td>12 months × 365 ÷ 12</td></tr>
+  <tr><td>Interest</td><td class="num">R127 500,00</td><td>750 000 × 17% ÷ 365 × 365</td></tr>
+  <tr><td>Initiation fee</td><td class="num">R1 000,00</td><td>Flat</td></tr>
+  <tr><td>Management fee</td><td class="num">R22 500,00</td><td>750 000 × 3%</td></tr>
+  <tr><td><strong>Net advance</strong></td><td class="num"><strong>R726 500,00</strong></td><td>750 000 − 23 500 — <em>pay out this</em></td></tr>
+  <tr><td><strong>Due at maturity</strong></td><td class="num"><strong>R877 500,00</strong></td><td>750 000 + 127 500</td></tr>
+  <tr><td>Total client revenue</td><td class="num">R151 000,00</td><td>127 500 + 23 500</td></tr>
+</table>
+
+<h3>12.5 Late payment</h3>
+<p>There is <strong>no grace period</strong>; penalty accrues from the first day late, linearly, and never compounds on earlier penalties. For the example above:</p>
+<table>
+  <tr><th>Days late</th><th class="num">Penalty</th><th class="num">Total revenue</th></tr>
+  <tr><td>30</td><td class="num">R17 550,00</td><td class="num">R168 550,00</td></tr>
+  <tr><td>60</td><td class="num">R35 100,00</td><td class="num">R186 100,00</td></tr>
+  <tr><td>90</td><td class="num">R52 650,00</td><td class="num">R203 650,00</td></tr>
+  <tr><td>120</td><td class="num">R70 200,00</td><td class="num">R221 200,00</td></tr>
+</table>
+
+<div class="note">
+  <strong>Rounding is up to the cent.</strong> This can differ from the client's spreadsheet by a cent on some totals. It is a deliberate configuration, not a defect.
+</div>
+</section>
+
+<!-- ======================= 13 ======================= -->
+<section class="sheet">
+<h2>13. Money tab — disbursement</h2>
+
+<p>Once a case reaches Contracting the left rail reads "Ready for payout" and offers <strong>Go to Money →</strong>.</p>
+
+<figure>
+  <img src="screenshots/admin-manual/17-money-before-disbursement.jpg" alt="Money tab before disbursement">
+  <figcaption>Figure 19 — The Money tab before paying out. Note the rate with its grade, the days financed, both fees, and the net advance.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:38mm">Figure</th><th>Meaning</th></tr>
+  <tr><td>Outstanding</td><td>Capital still owed</td></tr>
+  <tr><td>Principal</td><td>The amount advanced</td></tr>
+  <tr><td>Scheduled Due</td><td>Total of the schedule — capital plus interest</td></tr>
+  <tr><td>Interest Rate</td><td>The booked annual rate, with the grade beneath it</td></tr>
+  <tr><td>Term</td><td>Months, with days financed beneath</td></tr>
+  <tr><td>Status</td><td><strong>Pending Disbursement</strong>, <strong>Disbursed</strong>, <strong>In Repayment</strong> or <strong>Closed</strong></td></tr>
+  <tr><td>Initiation / Management fee</td><td>The once-off fees, snapshotted at booking</td></tr>
+  <tr><td><strong>Net advance</strong></td><td><strong>What to actually pay out</strong> — principal less the fees</td></tr>
+</table>
+
+<div class="note danger">
+  <strong>Pay out the net advance, not the principal.</strong> For a R750 000 loan the client receives <strong>R726 500</strong>; the R23 500 of fees is retained. The field is labelled "pay out this amount" for that reason, and the console will not let you disburse more than it.
+</div>
+
+<h3>13.1 Disbursing</h3>
+<ol>
+  <li>Enter the <strong>Amount</strong> — the net advance.</li>
+  <li>Enter a <strong>Reference</strong> — use the bank's payment reference so the two records reconcile.</li>
+  <li>Click <strong>Disburse</strong>.</li>
+</ol>
+
+<figure>
+  <img src="screenshots/admin-manual/18-money-disbursed-bullet.jpg" alt="Money tab after disbursement showing the bullet schedule">
+  <figcaption>Figure 20 — After disbursing. Status <strong>Disbursed</strong>, Scheduled Due R877 500, and a single bullet instalment due at maturity.</figcaption>
+</figure>
+
+<p>Disbursing does four things at once: records the payment, sets the loan to <strong>Disbursed</strong>, moves the application to Disbursed, and generates the repayment schedule. The applicant sees all of it immediately in their portal — <strong>Section 22.2 shows exactly what appears on their side</strong>, including the balance question this reliably produces.</p>
+
+<div class="note warn">
+  <strong>Disbursement is not reversible from the console.</strong> There is no undo. Check the amount and the reference before clicking.
+</div>
+</section>
+
+<!-- ======================= 14 ======================= -->
+<section class="sheet">
+<h2>14. Money tab — repayments</h2>
+
+<h3>14.1 The repayment schedule</h3>
+<p>For a credit-model loan the schedule is a single row: the full principal plus interest, due on the maturity date. Each row shows its number, due date, amount due, amount paid, and status (<strong>Pending</strong>, <strong>Paid</strong> or <strong>Overdue</strong>).</p>
+
+<h3>14.2 Recording a repayment</h3>
+<ol>
+  <li>Enter the <strong>Amount</strong> received.</li>
+  <li>Enter the <strong>Payment reference</strong> from the bank statement.</li>
+  <li>Click <strong>Record</strong>.</li>
+</ol>
+<p>The payment is applied to the oldest unpaid instalment first, split into principal and interest components, and the outstanding balance reduces. Partial payments are allowed — the instalment stays <strong>Pending</strong> until fully covered.</p>
+
+<div class="note warn">
+  <strong>Repayments have not been exercised end to end.</strong> Recording a repayment against the single-payment schedule PRDF uses was never tested before the system was handed over. Record the first live repayment with care and confirm the resulting balance before relying on it. This is listed in Section 24.
+</div>
+
+<h3>14.3 Moving a loan through repayment and closure</h3>
+<p>Advance the case from Disbursed to <strong>In Repayment</strong> once collection begins, and to <strong>Closed</strong> when the loan is fully settled. Both are Finance Officer transitions on the left rail.</p>
+
+<div class="note">
+  <strong>Repayments are collected by debit order</strong>, as the client agrees in their consent declaration. The portal has no payment function by design; the console is where receipts are captured.
+</div>
+</section>
+
+<!-- ======================= 15 ======================= -->
+<section class="sheet">
+<h2>15. History, Tasks, Notes and Advisory</h2>
+
+<h3>15.1 History — the audit trail</h3>
+
+<figure>
+  <img src="screenshots/admin-manual/19-history-audit-trail.jpg" alt="History tab showing the full audit trail">
+  <figcaption>Figure 21 — Every transition, timestamped, with the note written at the time. This is the case's permanent record.</figcaption>
+</figure>
+
+<p>History is appended to automatically and cannot be edited. It is what you produce when a decision is queried — which is the argument for writing a real note on every transition.</p>
+
+<p>Alongside status changes, the trail records document decisions and document requests, each against the name of whoever made them:</p>
+<table>
+  <tr><th style="width:56mm">Entry</th><th>Written when</th></tr>
+  <tr><td><strong>CreateDocumentRequest</strong></td><td>You ask the applicant for a document (9.4)</td></tr>
+  <tr><td><strong>CancelDocumentRequest</strong></td><td>You withdraw that request</td></tr>
+  <tr><td>Status transitions</td><td>Every stage change, with your note</td></tr>
+</table>
+
+<p>A withdrawn request stays in the trail rather than disappearing, so "we never asked for that" is always checkable.</p>
+
+<h3>15.2 Tasks</h3>
+
+<figure>
+  <img src="screenshots/admin-manual/20-tasks.jpg" alt="Tasks tab">
+  <figcaption>Figure 22 — Create a task with a title, an assignee and a due date.</figcaption>
+</figure>
+
+<p>Tasks track action items against a case. Assigned tasks appear on the assignee's dashboard under <strong>Tasks Due Today</strong>, and overdue ones generate reminders.</p>
+
+<h3>15.3 Notes</h3>
+
+<figure>
+  <img src="screenshots/admin-manual/21-notes.jpg" alt="Notes tab">
+  <figcaption>Figure 23 — Internal notes. Visible to staff only; the applicant never sees these.</figcaption>
+</figure>
+
+<p>Use notes for context that is not a decision — a phone call, a concern, something to watch. Use a <em>status note</em> for the decision itself, so it lands in History.</p>
+
+<h3>15.4 Advisory (NFS)</h3>
+
+<figure>
+  <img src="screenshots/admin-manual/22-advisory-nfs.jpg" alt="Advisory non-financial support tab">
+  <figcaption>Figure 24 — Logging a non-financial support session: type, duration, date and notes.</figcaption>
+</figure>
+
+<p>PRDF's mandate includes non-financial support — mentorship, compliance help, training. Logging sessions here is what makes that reportable as development impact rather than an untracked favour.</p>
+</section>
+
+<!-- ======================= 16 ======================= -->
+<section class="sheet">
+<h2>16. Loans and Portfolio</h2>
+
+<h3>16.1 Loans</h3>
+
+<figure>
+  <img src="screenshots/admin-manual/23-loans.jpg" alt="Loans list">
+  <figcaption>Figure 25 — Every loan on the book, with principal, outstanding, disbursement date and status.</figcaption>
+</figure>
+
+<p>Click a loan reference to open its account. This is the book-wide view; the Money tab is the same loan seen from its case.</p>
+
+<h3>16.2 Portfolio</h3>
+
+<figure>
+  <img src="screenshots/admin-manual/24-portfolio.jpg" alt="Portfolio dashboard with arrears">
+  <figcaption>Figure 26 — Portfolio health: total loans, active loans, total outstanding, and arrears.</figcaption>
+</figure>
+
+<p><strong>Arrears</strong> lists every overdue instalment across the book. An empty arrears panel is the goal; anything in it needs collections attention.</p>
+<p><strong>Export Excel</strong> downloads the arrears book as an <code>.xlsx</code> workbook for reporting or reconciliation outside the system. Amounts come through as numbers rather than text, so they total and sort correctly in Excel.</p>
+
+<div class="note">
+  <strong>Check arrears before month end.</strong> Penalties accrue daily with no grace period, so a missed instalment gets more expensive for the client every day it is left. Early contact is cheaper for everyone.
+</div>
+</section>
+
+<!-- ======================= 17 ======================= -->
+<section class="sheet">
+<h2>17. Reports</h2>
+
+<figure>
+  <img src="screenshots/admin-manual/25-reports.jpg" alt="Reports and analytics">
+  <figcaption>Figure 27 — Reports. Five report groups, a period selector, and export.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:34mm">Group</th><th>Contents</th></tr>
+  <tr><td>All reports</td><td>Everything on one page</td></tr>
+  <tr><td>Performance</td><td>Turnaround times, pipeline conversion, staff productivity</td></tr>
+  <tr><td>Portfolio &amp; Risk</td><td>Exposure, arrears ageing, concentration</td></tr>
+  <tr><td>Compliance</td><td>Demographic and development-impact reporting</td></tr>
+  <tr><td>Activity</td><td>Audit and user activity</td></tr>
+</table>
+
+<p>The two headline figures are <strong>Average turnaround</strong> in days and <strong>Applications measured</strong>. The period selector at the top right scopes everything on the page.</p>
+
+<h3>17.1 The charts</h3>
+<ul>
+  <li><strong>Pipeline Status Summary</strong> — how many cases sit at each stage. Tall bars in the middle mean a bottleneck.</li>
+  <li><strong>Origination Volume Trend</strong> — value originated over time.</li>
+  <li><strong>Pipeline Conversion</strong> — how many cases made each transition. Where the bars narrow is where applications are being lost.</li>
+  <li><strong>Staff Productivity</strong> — tasks completed and applications handled, per person.</li>
+</ul>
+
+<h3>17.2 Export Center</h3>
+<p>At the bottom of the page, <strong>Export Center</strong> lists every report that can be downloaded, with a <strong>Download</strong> button beside each. All of them produce an Excel workbook (<code>.xlsx</code>).</p>
+
+<table>
+  <tr><th style="width:52mm">Report</th><th>What it contains</th></tr>
+  <tr><td>Pipeline Snapshot</td><td>Case count and total value at each status</td></tr>
+  <tr><td>Origination Trends</td><td>Loans originated and total volume, by month</td></tr>
+  <tr><td>Staff Productivity</td><td>Tasks completed and applications handled, per person</td></tr>
+  <tr><td>Audit Log</td><td>Who did what, when, to which record</td></tr>
+  <tr><td>Demographic Breakdown</td><td>Two sheets — by gender, and by designation</td></tr>
+  <tr><td>Debtors Book Age Analysis</td><td>Instalments and outstanding value per ageing bucket</td></tr>
+  <tr><td>Province Breakdown</td><td>Two sheets — by province, and by spatial type</td></tr>
+</table>
+
+<p>The download reflects the period selector, so set that first. Reports that cover two dimensions arrive as two worksheets in one workbook rather than stacked into a single flat table.</p>
+
+<div class="note">
+  <strong>Reports are visible to management roles only</strong> — SuperAdmin, Admin, Program Manager and Board. Stage workers do not see this page, deliberately: it aggregates across cases they have no business seeing.
+</div>
+</section>
+
+<!-- ======================= 18 ======================= -->
+<section class="sheet">
+<h2>18. User Access</h2>
+
+<figure>
+  <img src="screenshots/admin-manual/26-user-access-masked.jpg" alt="User access management">
+  <figcaption>Figure 28 — User Access, showing the first four accounts. <em>Names and email addresses have been withheld from this screenshot; on the live screen you see each person's real name and address.</em></figcaption>
+</figure>
+
+<p>Four counters summarise the account base: visible users, internal users, clients, and admins. Search by name or email, and filter by user type or role.</p>
+
+<h3>18.1 Granting and removing roles</h3>
+<ul>
+  <li><strong>To grant:</strong> choose a role in the <strong>Assign Role</strong> dropdown on that person's row and click <strong>Assign</strong>.</li>
+  <li><strong>To remove:</strong> click the <strong>×</strong> on the role chip.</li>
+  <li><strong>Reset MFA</strong> clears that user's authenticators so they can enrol a new device. Use when someone loses their phone.</li>
+</ul>
+
+<h3>18.2 The rules</h3>
+<table>
+  <tr><th style="width:52mm">Rule</th><th>Why</th></tr>
+  <tr><td>The <strong>Client</strong> role cannot be assigned here</td><td>It is granted by registering in the portal. Staff must not be able to make a colleague a borrower</td></tr>
+  <tr><td>Only a SuperAdmin may grant <strong>Admin</strong></td><td>Administrative access is the keys to the system</td></tr>
+  <tr><td>Platform ownership is managed outside the app</td><td>Noted on the screen itself</td></tr>
+</table>
+
+<div class="note danger">
+  <strong>This screen shows real personal data.</strong> Live email addresses and names of applicants and staff. Do not screenshot it into documents, tickets or chat without masking, and apply the same care you would to any personal information under POPIA.
+</div>
+
+<div class="note warn">
+  <strong>Least privilege.</strong> Grant the narrowest role that lets someone do their job, and remove roles when people change duties. Every extra Admin is another account that can move money and change access.
+</div>
+</section>
+
+<!-- ======================= 19 ======================= -->
+<section class="sheet">
+<h2>19. My Profile and notifications</h2>
+
+<figure>
+  <img src="screenshots/admin-manual/27-my-profile.jpg" alt="My profile">
+  <figcaption>Figure 29 — Your profile. Name and phone are editable; email and roles are not.</figcaption>
+</figure>
+
+<p>Your <strong>full name</strong> is what colleagues see on assignments, notes and reports, so keep it accurate. <strong>Phone</strong> is optional. <strong>Email</strong> is managed by your sign-in and can only be changed by an administrator. <strong>Roles</strong> are shown for reference.</p>
+
+<h3>19.1 Notifications</h3>
+<p>The bell in the top bar carries a count of unread items. Notifications are raised on status changes, and by scheduled scans for arrears, due tasks and stale cases.</p>
+
+<div class="note">
+  <strong>Notifications are in-app only.</strong> Nothing is emailed or texted, to staff or to applicants. If a case is waiting on someone, the system will not chase them — the dashboard SLA counter and the arrears panel are your early warning. Adding email delivery is listed in Section 24.
+</div>
+</section>
+
+<!-- ======================= 20 ======================= -->
+<section class="sheet">
+<h2>20. What the client sees</h2>
+
+<p>Understanding the applicant's view makes support calls much shorter. The Client Portal is documented in full in its own manual; this is the summary. <strong>Sections 21 and 22 then show the screens you personally cause to change.</strong></p>
+
+<table>
+  <tr><th style="width:34mm">Their screen</th><th>What it shows</th></tr>
+  <tr><td>Landing page</td><td>A calculator quoting the cheapest rate, marked indicative</td></tr>
+  <tr><td>Eligibility check</td><td>Self-assessment against PRDF's criteria. Not recorded, not sent to you</td></tr>
+  <tr><td>Apply</td><td>Five steps: business profile, financials, loan details, documents, review</td></tr>
+  <tr><td>Consent declaration</td><td>Twelve POPIA, policy and terms statements, all must be YES</td></tr>
+  <tr><td>Home</td><td>Current application, three figures, recent activity</td></tr>
+  <tr><td>Applications</td><td>Every application they have made. A submitted one opens read-only; a draft resumes in the wizard</td></tr>
+  <tr><td>Documents</td><td>Their checklist, with your Verified/Rejected badges</td></tr>
+  <tr><td>Status</td><td>Six milestones, any documents you have requested, plus a repayment summary once funded</td></tr>
+  <tr><td>My Loans</td><td>Loan account, schedule and repayment history</td></tr>
+</table>
+
+<figure>
+  <img src="screenshots/admin-manual/36-client-applications-list.jpg" alt="The applicant's applications list">
+  <figcaption>Figure 30 — The applicant's Applications list. Until recently this redirected them into the apply wizard, so they had no way to see what they had already sent you.</figcaption>
+</figure>
+
+<p>Opening a submitted application shows them a <strong>read-only</strong> copy of what they sent — the same five sections, with no edit controls. This is a real restriction rather than hidden buttons, so a submitted application cannot be altered from the portal at all.</p>
+
+<figure>
+  <img src="screenshots/admin-manual/37-client-application-readonly.jpg" alt="A submitted application, read-only">
+  <figcaption>Figure 31 — A submitted application as the applicant sees it. What is shown is a snapshot taken at submission, so a later application cannot retroactively change what an earlier one says.</figcaption>
+</figure>
+
+<h3>20.1 Where their view differs from yours</h3>
+<ul>
+  <li>They see <strong>six milestones</strong>; you see <strong>eleven stages</strong>. This is not a tidy simplification — six of your statuses map to no milestone at all and blank their whole timeline. The mapping is set out in 21.3 and it is worth knowing before you take a call about it.</li>
+  <li>They see the rate as "from 15.50%" until the loan is booked; you see the actual grade.</li>
+  <li>They cannot edit anything after submitting.</li>
+  <li>They cannot pay through the portal.</li>
+</ul>
+
+<div class="note warn">
+  <strong>Expect this support call.</strong> "The tracker says nothing has happened." While a case sits in Screening, Due Diligence, Evaluation, Board Approved or Contracting, the client's timeline shows every milestone greyed out — including "Application Submitted". Their status badge is correct; the circles are not. Reassure them and quote the status label. This is item 1 in Section 24.
+</div>
+</section>
+
+<!-- ======================= 21 ======================= -->
+<section class="sheet">
+<h2>21. Your action, their screen</h2>
+
+<p>This section pairs the things you do with what the applicant sees when you do them. It exists because two questions come up constantly and neither is answered by looking at the console alone: <em>if I click this, what happens on their side?</em> and <em>they are phoning about something — what are they looking at?</em></p>
+
+<p>Only screens you cause are shown here. The landing page, the calculator, the eligibility check and the five wizard steps happen before you are involved and live in the Client Portal manual instead.</p>
+
+<h3>21.1 You request a document</h3>
+<p>You raise the request in 9.4. On their side it arrives as a panel at the top of the status card for that application, with an upload box attached to each outstanding item.</p>
+
+<figure>
+  <img src="screenshots/admin-manual/31-client-status-requested.jpg" alt="Requested document on the applicant's status page">
+  <figcaption>Figure 32 — The applicant's status page with one document outstanding. The name, your Details text and the file type you chose all come straight from the dialog in Figure 8.</figcaption>
+</figure>
+
+<p>Three things are worth knowing when this comes up on a call:</p>
+<ul>
+  <li><strong>They get an in-app notification</strong> as well as the panel. It is one of only two notifications the portal sends them — see the table in 21.5.</li>
+  <li><strong>The upload box only accepts the file type you picked.</strong> If they say "it won't let me attach it", check what you chose in the File type field before anything else.</li>
+  <li><strong>The panel is not tied to Info Requested.</strong> It shows on any status, so an applicant can be asked for a document while their case is still progressing normally.</li>
+</ul>
+
+<p>When they upload, the ask closes itself and the document appears on your Documents tab for verification.</p>
+
+<figure>
+  <img src="screenshots/admin-manual/30-request-fulfilled.jpg" alt="The request after the applicant uploads">
+  <figcaption>Figure 33 — The same case once the applicant has answered. The request is satisfied and the document is now waiting on your Verify / Reject decision.</figcaption>
+</figure>
+
+<h3>21.2 You verify or reject a document</h3>
+<p>Your decision in 9.2 and 9.3 shows against that document on their Documents page, as a badge.</p>
+
+<figure>
+  <img src="screenshots/admin-manual/32-client-doc-badges.jpg" alt="Verified and rejected badges in the applicant's portal">
+  <figcaption>Figure 34 — The applicant's Documents page. Your decisions appear as badges against each document; a rejected one keeps its <strong>Replace</strong> link so they can send a new copy.</figcaption>
+</figure>
+
+<p>Note the <strong>Select application</strong> picker at the top. An applicant with more than one application sees the documents for whichever is selected, which is not necessarily the case you are discussing — worth confirming at the start of a call.</p>
+
+<div class="note warn">
+  <strong>Neither one notifies them.</strong> Verifying and rejecting change the badge silently. An applicant who is not already looking at the page will not know you rejected something — so if a rejection is blocking the case, raise a document request or a Request info alongside it, or telephone them.
+</div>
+
+<h3>21.3 You move the case forward</h3>
+<p>Your eleven stages do <em>not</em> collapse neatly into their six milestones. Six of your statuses are not in the tracker's vocabulary at all, and when a case is in one of them <strong>the applicant's entire timeline goes blank</strong> — every milestone grey, including the "Application Submitted" they have already passed. Only their status badge stays correct.</p>
+
+<table>
+  <tr><th style="width:38mm">Your stage</th><th style="width:44mm">Their timeline shows</th><th>What they are told</th></tr>
+  <tr><td>Draft</td><td>No timeline</td><td>A draft card inviting them to resume</td></tr>
+  <tr><td>Submitted</td><td><strong>Application Submitted</strong>, active</td><td>Received, awaiting review</td></tr>
+  <tr><td class="num">Screening</td><td rowspan="3" style="color:var(--danger)"><strong>Nothing — all six grey</strong></td><td rowspan="3">No visible progress at all for the whole of your review. This is the complaint in 21.6</td></tr>
+  <tr><td>Due Diligence</td></tr>
+  <tr><td>Evaluation</td></tr>
+  <tr><td>Info Requested</td><td><strong>Under Review</strong>, active</td><td>"Action required", with your note. Paradoxically the clearest their timeline looks during review</td></tr>
+  <tr><td>Approved</td><td><strong>Approved</strong>, active</td><td>Approved — but see 21.4, this is not money</td></tr>
+  <tr><td>Board Approved</td><td rowspan="2" style="color:var(--danger)"><strong>Nothing — all six grey</strong></td><td rowspan="2">Approval appears to be <em>withdrawn</em>: the timeline they saw a moment ago goes blank again</td></tr>
+  <tr><td>Contracting</td></tr>
+  <tr><td>Disbursed</td><td><strong>Funds Disbursed</strong>, active</td><td>Funds released; My Loans becomes populated</td></tr>
+  <tr><td>In Repayment</td><td><strong>In Repayment</strong>, active</td><td>Balance and schedule visible</td></tr>
+  <tr><td>Closed</td><td><strong>Loan Closed</strong>, active</td><td>Fully repaid</td></tr>
+  <tr><td>Rejected</td><td style="color:var(--danger)"><strong>Nothing — all six grey</strong></td><td>They are <em>not</em> told they were declined. The timeline simply blanks</td></tr>
+</table>
+
+<div class="note danger">
+  <strong>Read the Board Approved and Rejected rows twice.</strong> An applicant watching their tracker sees "Approved" light up, and then — when you move the case to Board Approved, which is <em>forward</em> progress — watches it go blank again. A declined applicant is never told they were declined by the timeline at all. Neither is a display quirk you can leave to explain itself on a call: if you decline a case, telephone them, and if you are moving an approved case onward, warn them their tracker will appear to reset.
+</div>
+
+<p>The reason is simple enough: the tracker was only ever taught five of the eleven stages a case can be in. When a case reaches a stage it does not recognise, it cannot tell which milestones have been passed, so it greys out all of them rather than guessing. It is the first item in Section 24 and the most worthwhile thing on that list to fix.</p>
+
+<figure>
+  <img src="screenshots/admin-manual/34-client-status-inforequested.jpg" alt="Action required on the applicant's status page">
+  <figcaption>Figure 35 — Info Requested is the one review stage that looks different to them: an "Action required" block appears above the timeline.</figcaption>
+</figure>
+
+<p>The figure below is the whole effect in one screen — the same applicant's status page with seven applications on it, at seven different stages.</p>
+
+<figure>
+  <img src="screenshots/admin-manual/35-client-status-approved.jpg" alt="One applicant's status page showing seven applications at different stages">
+  <figcaption>Figure 36 — Evidence for the table above. Reading down: <strong>Disbursed</strong> and <strong>In Repayment</strong> render correctly; <strong>Board Approved</strong> is entirely blank; <strong>Approved</strong> renders correctly; <strong>Due Diligence</strong>, <strong>Screening</strong> and <strong>Evaluation</strong> are all blank. Four of the seven tell the applicant nothing at all, and the blank one sits directly below a correct one from the same business.</figcaption>
+</figure>
+
+<h3>21.4 You approve, or decline</h3>
+
+<p>Approval renders properly — the Naledi Construction card in the figure above shows Submitted and Under Review ticked with Approved active. It is the step <em>after</em> approval that causes trouble, because moving the case to Board Approved blanks that same timeline (21.3).</p>
+
+<p>Approving also does not release funds and does not create anything they can act on. Between your Approved and their money there is still Board Approved, Contracting and disbursement. Applicants routinely read "Approved" as "paid", so it is worth saying explicitly on the call — and worth warning them that their tracker is about to go blank.</p>
+
+<div class="note danger">
+  <strong>A declined applicant is not told.</strong> Rejected is not in the tracker's vocabulary either, so declining a case blanks their timeline exactly as Screening does. There is no "not approved" state on their side and no notification that says it in plain words. <strong>Telephone anyone you decline.</strong>
+</div>
+
+<h3>21.5 Which of your actions actually notify them</h3>
+<p>The portal sends the applicant only two kinds of in-app notification. Everything else changes quietly and is only noticed if they happen to look.</p>
+
+<table>
+  <tr><th style="width:52mm">Your action</th><th style="width:26mm">Notifies?</th><th>What they see</th></tr>
+  <tr><td>Request a document (9.4)</td><td><strong>Yes</strong></td><td>Notification plus the upload panel in 21.1</td></tr>
+  <tr><td>Change the case status (10)</td><td><strong>Yes</strong></td><td>Notification; milestones redraw per 21.3</td></tr>
+  <tr><td>Request info (left rail)</td><td>Yes, as a status change</td><td>"Action required" block</td></tr>
+  <tr><td>Verify a document</td><td>No</td><td>Badge changes silently</td></tr>
+  <tr><td>Reject a document</td><td>No</td><td>Badge changes silently, slot reopens</td></tr>
+  <tr><td>Assign the case to a colleague</td><td>No</td><td>Nothing — internal only</td></tr>
+  <tr><td>Add a note, task or advisory entry</td><td>No</td><td>Nothing — internal only</td></tr>
+  <tr><td>Set or change the risk grade</td><td>No</td><td>Nothing until the loan is booked</td></tr>
+  <tr><td>Record a repayment (14.2)</td><td>No</td><td>Balance and history update silently</td></tr>
+</table>
+
+<h3>21.6 The support calls this produces</h3>
+<table>
+  <tr><th style="width:48mm">They say</th><th style="width:44mm">They are looking at</th><th>Check</th></tr>
+  <tr><td>"Nothing has happened for weeks"</td><td>Status page, all milestones grey</td><td>The known display fault in 24.1 — quote them the status badge instead</td></tr>
+  <tr><td>"I was approved, where is my money?"</td><td>Status page, Approved</td><td>Whether the case has reached Disbursed — see 21.4 and Section 22</td></tr>
+  <tr><td>"It won't let me upload the file"</td><td>The panel in 21.1</td><td>The File type you chose on the request</td></tr>
+  <tr><td>"I don't know what you want from me"</td><td>An empty or vague request</td><td>The Details text on the request — reissue it with specifics</td></tr>
+  <tr><td>"You rejected it but didn't tell me"</td><td>Documents page</td><td>Correct — rejection is silent. See the warning in 21.2</td></tr>
+  <tr><td>"I can't fix a mistake on my application"</td><td>Read-only submitted application</td><td>Correct and enforced server-side. They cannot edit; you amend it for them</td></tr>
+  <tr><td>"How do I pay?"</td><td>My Loans</td><td>There is no payment function in the portal. Collection is by debit order and you record the receipt — see 22.4</td></tr>
+</table>
+</section>
+
+<!-- ======================= 22 ======================= -->
+<section class="sheet">
+<h2>22. After approval — the client's loan</h2>
+
+<p>Everything to this point has been an application. From disbursement onward the applicant has a loan account, and their portal changes shape. This section follows that from their side, in the order they experience it.</p>
+
+<h3>22.1 Approved, but nothing has moved</h3>
+<p>Covered in 21.4 and repeated here because it generates more calls than anything else: <strong>Approved is not funded</strong>. Their status reads Approved through your Approved, Board Approved and Contracting stages. My Loans is still empty. There is nothing for them to do and nothing for them to see beyond the milestone.</p>
+
+<h3>22.2 You disburse — their loan appears</h3>
+<p>The moment you record disbursement in 13.1, three things change for them at once: the Disbursed milestone lights up, Home starts showing an outstanding balance, and My Loans stops being empty.</p>
+
+<figure>
+  <img src="screenshots/admin-manual/38-client-home-funded.jpg" alt="The applicant's home page after disbursement">
+  <figcaption>Figure 37 — Home after disbursement. The outstanding figure is the full amount owing, not the amount advanced — fees were deducted from the advance but are owed in full.</figcaption>
+</figure>
+
+<figure>
+  <img src="screenshots/admin-manual/39-client-my-loans.jpg" alt="The applicant's My Loans list">
+  <figcaption>Figure 38 — My Loans. The loan carries the same derived name as the application it came from, so the two reconcile.</figcaption>
+</figure>
+
+<div class="note warn">
+  <strong>Expect a question about the amount.</strong> A client who asked for R500 000 receives less than that in their bank account — the initiation fee and the management fee are deducted from the advance, as Section 12.3 explains — but the balance shown here is what they owe, which is the full principal plus interest. The two numbers are both correct and they will not look it. Section 12.4 has the worked example to read out.
+</div>
+
+<h3>22.3 What they can see about the loan</h3>
+<p>Opening the loan shows the account and its repayment schedule: what is due, when, and what has been paid.</p>
+
+<figure>
+  <img src="screenshots/admin-manual/40-client-loan-account.jpg" alt="The applicant's loan account and schedule">
+  <figcaption>Figure 39 — The loan account. For a bullet loan this is a single instalment; for a term loan it is one row per month.</figcaption>
+</figure>
+
+<h3>22.4 The first payment</h3>
+<p>Repayment is collected by <strong>direct debit order</strong>, which is what the applicant agreed to in their consent declaration. Collection happens outside the system, and <strong>the portal has no payment function</strong> — there is no card capture, no way to set up or amend the debit order, and no "pay now" button anywhere in it. The loan only reflects a collection once you record it on the Money tab.</p>
+
+<figure>
+  <img src="screenshots/admin-manual/41-admin-record-repayment.jpg" alt="Recording a repayment on the Money tab">
+  <figcaption>Figure 40 — Your side: recording the receipt against the instalment in 14.2.</figcaption>
+</figure>
+
+<figure>
+  <img src="screenshots/admin-manual/42-client-loan-after-payment.jpg" alt="The applicant's loan after the first payment">
+  <figcaption>Figure 41 — Their side, immediately afterwards. The instalment is settled, the history has a row, and the outstanding balance has come down.</figcaption>
+</figure>
+
+<div class="note warn">
+  <strong>Until you record it, they see nothing.</strong> An applicant who paid on Friday and checks on Monday will see an unchanged balance and an instalment still outstanding, and will reasonably conclude the payment was lost. This is the single most avoidable complaint in the system: record receipts promptly, because the portal has no other way of knowing.
+</div>
+
+<h3>22.5 Through repayment to closure</h3>
+<ul>
+  <li><strong>In repayment.</strong> Each receipt you record reduces the balance and adds a history row. Nothing notifies them.</li>
+  <li><strong>Falling behind.</strong> Overdue instalments appear on your Portfolio ageing report (16.2). Penalties accrue daily with no grace period, per Section 12.5. The applicant sees the increased balance but gets no warning before it happens.</li>
+  <li><strong>Settled.</strong> When the loan closes, their milestone moves to Closed and the loan stays visible in My Loans as a record.</li>
+</ul>
+
+<div class="note">
+  <strong>What the applicant can never do.</strong> Pay through the portal, edit a submitted application, change their banking details, upload a document nobody asked for once the application has left Draft, or see your internal notes, tasks, assignments, risk grade or advisory entries. If they need any of those, they need you.
+</div>
+</section>
+
+<!-- ======================= 23 ======================= -->
+<section class="sheet">
+<h2>23. What you can change yourself</h2>
+
+<p>Some of the numbers and rules in this system are <strong>settings</strong>, not part of how it is built. They can be changed without anyone rewriting the system, and the change takes effect across both the console and the client portal within about half an hour. Knowing which is which saves a great deal of time: if a value is in the first group below, you do not need to wait for a software release to change it.</p>
+
+<p>You will not change these yourself from the console &mdash; there is no settings screen for them yet. You ask PRDF&rsquo;s technical contact, who makes the change directly. The point of this section is that you know what is <em>possible</em>, and roughly what to expect when you ask.</p>
+
+<table>
+  <tr><th style="width:62mm">What can change</th><th style="width:30mm">How quickly</th><th>What it affects</th></tr>
+  <tr><td><strong>The smallest and largest loan, and the shortest and longest term</strong></td><td>Same day</td><td>The calculator on the public website, and what the application form will accept</td></tr>
+  <tr><td><strong>Which documents an applicant must supply</strong></td><td>Same day</td><td>The applicant&rsquo;s document checklist, and what blocks approval</td></tr>
+  <tr><td><strong>The Prime rate, the initiation fee and the management fee</strong></td><td>Same day</td><td>Every new quote and every new loan from that moment on</td></tr>
+  <tr><td><strong>How much each risk grade adds to the rate</strong></td><td>Same day</td><td>Pricing on cases graded after the change</td></tr>
+  <tr><td>The wording of the eligibility criteria</td><td>Needs a software release</td><td>The public eligibility check</td></tr>
+  <tr><td>The wording of the declaration applicants sign</td><td>Needs a software release</td><td>What new applicants agree to</td></tr>
+</table>
+
+<h3>23.1 Changing the smallest and largest loan</h3>
+<p>The calculator, the application form and the checks behind them all read the same pair of figures. Change them once and everything follows &mdash; the sliders on the public site, the amount the form will accept, and the check that runs when a case is saved.</p>
+<div class="note warn">
+  <strong>Tightening the range catches existing cases late.</strong> If you reduce the maximum, an application already in the pipeline for more than the new figure is not rejected straight away. It carries on normally until the next time someone saves a change to it, and then it fails. So after tightening a range, ask for a list of live cases that now fall outside it, and re-quote those deliberately rather than discovering them one at a time.
+</div>
+
+<h3>23.2 Changing the Prime rate or the fees</h3>
+<p><strong>When Prime moves, this must be updated.</strong> Everything PRDF quotes publicly is expressed as &ldquo;Prime plus a margin&rdquo; rather than as a fixed percentage, precisely so that the quote stays truthful when Prime changes &mdash; but only if the stored Prime rate is kept current.</p>
+<p>The same setting holds the initiation fee, the management fee percentage, the penalty rate and the penalty period.</p>
+<div class="note">
+  <strong>Loans already on the book are not affected.</strong> When a loan is paid out, its rate, its fees and its interest are written onto that loan and fixed there. Changing the settings afterwards never re-prices a loan that has already been sold, so you can update Prime without worrying about disturbing existing agreements.
+</div>
+
+<h3>23.3 Changing which documents are required</h3>
+<p>Documents can be added to or removed from the required list at any time. A document type that has never been used before also needs a proper name added to the system, otherwise it appears on screen under an internal label that will mean nothing to the applicant. Mention it when you ask.</p>
+
+<h3>23.4 Changing the declaration applicants sign</h3>
+<p>The declaration can be reworded, but it is not a casual edit. Every applicant&rsquo;s agreement is stored against the exact wording they were shown, so the wording carries a stamp that must be updated at the same time. That is what lets PRDF demonstrate, later, precisely what any given applicant agreed to.</p>
+<div class="note danger">
+  <strong>The present wording has not been through legal review.</strong> It is recorded and stamped correctly, so nothing is lost, but it has not been signed off by a lawyer. This is listed in Section 24.
+</div>
+</section>
+
+<!-- ======================= 24 ======================= -->
+<section class="sheet">
+<h2>24. Things to be aware of</h2>
+
+<p>Every system has rough edges, and it is better to know about them than to meet them during a client call. None of the points below stops an application being assessed, approved or paid out. They are listed here so that what PRDF is accepting is clear, and so that you recognise each one if it happens to you.</p>
+
+<p>The first group affects what your applicants see, so it is the group most likely to generate a phone call.</p>
+
+<h3>24.1 Things your applicants will notice</h3>
+<table>
+  <tr><th style="width:52mm">What happens</th><th>What it means for you</th></tr>
+  <tr><td><strong>The applicant&rsquo;s progress tracker goes blank at most stages</strong></td><td>The tracker only recognises five of the eleven stages a case can be in. At any other stage &mdash; Screening, Due Diligence, Evaluation, Board Approved, Contracting, or when a case is declined &mdash; every circle turns grey, including the ones the applicant has already passed. The status wording beside it stays correct throughout. Two consequences are worth remembering: moving an approved case onward to Board Approved makes it look as though approval has been withdrawn, and a declined applicant is shown nothing that says so. This is the most important item on the list. See 21.3 and 21.6.</td></tr>
+  <tr><td><strong>A declined applicant is not told</strong></td><td>There is no screen or message that says &ldquo;not approved&rdquo;. Telephone anyone you decline, and follow up in writing.</td></tr>
+  <tr><td><strong>Rejecting a document is silent</strong></td><td>The badge changes in the applicant&rsquo;s portal, but nothing tells them to go and look. Raise a document request at the same time, or telephone. See 21.2.</td></tr>
+  <tr><td><strong>Nobody is notified outside the system</strong></td><td>There are no emails and no SMS messages &mdash; neither to applicants nor to staff. Everything is a message inside the portal or the console, which only reaches someone who signs in. Until this changes, treat the telephone as part of the process.</td></tr>
+  <tr><td><strong>An applicant cannot reset their own password</strong></td><td>The reset email links to a page that has not been built. They must ask PRDF, and an administrator resets it for them.</td></tr>
+  <tr><td><strong>The figure on the applicant&rsquo;s home screen can differ from their loan</strong></td><td>Their home screen adds up what they <em>asked</em> for, which is not the same as what they owe. Their loan account is the authoritative figure &mdash; quote that one.</td></tr>
+</table>
+
+<h3>24.2 Things to be careful about internally</h3>
+<table>
+  <tr><th style="width:52mm">What happens</th><th>What it means for you</th></tr>
+  <tr><td><strong>Repayments have not been tested from end to end</strong></td><td>Recording a repayment against the single-payment schedule PRDF uses has never been done on a real loan. Record the first live repayment carefully and check the resulting balance before relying on it.</td></tr>
+  <tr><td><strong>The declaration wording has not been through legal review</strong></td><td>It is recorded and stamped correctly against each applicant, but a lawyer has not approved the words. See 23.4.</td></tr>
+  <tr><td><strong>There is no limit on the size of an uploaded file</strong></td><td>Files go straight to storage without passing through the system, so nothing currently checks how large they are. This is a setting that can be switched on without changing the software.</td></tr>
+  <tr><td><strong>Staff are not required to use a second security factor</strong></td><td>Two-step sign-in can be set up and reset, but nobody is obliged to use it &mdash; including the people who can move money. Worth requiring for those roles.</td></tr>
+  <tr><td><strong>Loans paid out before 26 September 2026 were priced the old way</strong></td><td>They carry a flat rate, instalments rather than a single payment, and no fees. They have deliberately been left exactly as they were rather than rewritten. Any that need the current pricing must be re-quoted on purpose.</td></tr>
+  <tr><td><strong>A term in months is charged in days</strong></td><td>Three months is charged as 91 days rather than 90, which adds about 1&nbsp;% to the interest on that quote. This is deliberate: treating every month as 30 days would under-charge a full year by five days.</td></tr>
+  <tr><td><strong>Checks before a release are done by hand</strong></td><td>There is no automatic suite that re-tests the system after a change, so a change in one place can disturb another without anyone being warned. Until that exists, test the lifecycle and the money screens after any update.</td></tr>
+</table>
+</section>
+
+<!-- ======================= 25 ======================= -->
+<section class="sheet">
+<h2>25. Acceptance and sign-off</h2>
+
+<p>This section records PRDF's acceptance of the Admin Console as delivered and documented in this manual.</p>
+
+<h3>25.1 Acceptance checklist</h3>
+<table class="checklist">
+  <tr><th style="width:8mm">✓</th><th>Item</th><th style="width:18mm">Section</th></tr>
+  <tr><td>☐</td><td>Staff can sign in; a Client-only account is correctly refused</td><td>4</td></tr>
+  <tr><td>☐</td><td>Dashboard counters and the assigned queue populate correctly</td><td>6</td></tr>
+  <tr><td>☐</td><td>Pipeline search and every status filter return the right cases</td><td>7</td></tr>
+  <tr><td>☐</td><td>A case opens with its rail, guidance and all eight tabs</td><td>8</td></tr>
+  <tr><td>☐</td><td>Documents can be viewed, verified and rejected</td><td>9</td></tr>
+  <tr><td>☐</td><td>Approval is refused while any required document is unverified</td><td>9.2</td></tr>
+  <tr><td>☐</td><td>Legal transitions succeed; illegal jumps are refused</td><td>5, 10</td></tr>
+  <tr><td>☐</td><td>The risk grade saves, drives the booked rate, and locks once booked</td><td>11</td></tr>
+  <tr><td>☐</td><td>A quote matches the worked example to the cent</td><td>12.4</td></tr>
+  <tr><td>☐</td><td>Late-payment penalties compute correctly at 30/60/90/120 days</td><td>12.5</td></tr>
+  <tr><td>☐</td><td>Disbursement pays the net advance and generates a bullet schedule</td><td>13</td></tr>
+  <tr><td>☐</td><td>A repayment records and reduces the outstanding balance</td><td>14</td></tr>
+  <tr><td>☐</td><td>History shows every transition with its note</td><td>15.1</td></tr>
+  <tr><td>☐</td><td>Tasks, Notes and Advisory entries persist</td><td>15</td></tr>
+  <tr><td>☐</td><td>Loans, Portfolio and arrears reflect the book</td><td>16</td></tr>
+  <tr><td>☐</td><td>Reports render and are hidden from stage workers</td><td>17</td></tr>
+  <tr><td>☐</td><td>Roles can be granted and removed; Client is absent from the dropdown</td><td>18</td></tr>
+  <tr><td>☐</td><td>A requested document reaches the applicant as an upload slot and closes when they answer</td><td>9.4, 21.1</td></tr>
+  <tr><td>☐</td><td>Cases and loans are named consistently across the console and the portal</td><td>7, 16, 22.2</td></tr>
+  <tr><td>☐</td><td>Configuration changes take effect without a release</td><td>23</td></tr>
+  <tr><td>☐</td><td>The limitations in Section 24 have been read and accepted</td><td>25</td></tr>
+</table>
+
+<h3>25.2 Declaration</h3>
+<p>By signing below, PRDF confirms that:</p>
+<ol>
+  <li>The Admin Console described in this manual has been delivered and demonstrated.</li>
+  <li>The acceptance criteria in 25.1 have been verified.</li>
+  <li>The known limitations in Section 24 have been disclosed, read and accepted.</li>
+  <li>This manual, with the Client Portal User Manual, constitutes the system documentation.</li>
+  <li>The work is complete and accepted.</li>
+</ol>
+
+<h3>25.3 Signatures</h3>
+
+<div class="sigbox">
+  <h4>Accepted on behalf of PRDF</h4>
+  <div class="sigrow"><span>Full name</span><div class="sigline"></div></div>
+  <div class="sigrow"><span>Position</span><div class="sigline"></div></div>
+  <div class="sigrow"><span>Signature</span><div class="sigline"></div></div>
+  <div class="sigrow"><span>Date</span><div class="sigline"></div></div>
+</div>
+
+<div class="sigbox">
+  <h4>Delivered by</h4>
+  <div class="sigrow"><span>Full name</span><div class="sigline"></div></div>
+  <div class="sigrow"><span>Position</span><div class="sigline"></div></div>
+  <div class="sigrow"><span>Signature</span><div class="sigline"></div></div>
+  <div class="sigrow"><span>Date</span><div class="sigline"></div></div>
+</div>
+
+<div class="sigbox">
+  <h4>Conditions or exclusions to this acceptance</h4>
+  <p style="font-size:9.2pt;color:var(--muted);margin-bottom:.55em">Record anything accepted subject to a condition, or excluded from this sign-off.</p>
+  <div class="sigline" style="margin-bottom:6mm"></div>
+  <div class="sigline" style="margin-bottom:6mm"></div>
+  <div class="sigline"></div>
+</div>
+
+<p style="margin-top:1.3em;font-size:8.5pt;color:var(--muted);font-style:italic">
+  PRDF Admin Console — Administrator&rsquo;s Manual, 1 October 2026.
+</p>
+</section>
+
+</body>
+</html>
