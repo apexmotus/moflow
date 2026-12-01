@@ -16,7 +16,8 @@
 -- SAFETY
 --   * Idempotent — deterministic UUIDs (md5 of the email) + full role reset, so
 --     re-running converges to the same state without duplicates.
---   * TEST DATA ONLY. Do not run against production. Every email is @prdf.test.
+--   * TEST DATA ONLY. Do not run against production. Every email is @prdf.test
+--     or @moflow.test.
 --   * The handle_new_user trigger auto-grants Client to every new auth user;
 --     seed_test_user() resets each account to EXACTLY the roles listed below,
 --     so internal accounts do not silently carry a Client role.
@@ -129,6 +130,18 @@ select public.seed_test_user('client@prdf.test',          'Test Client',        
 -- Client. Demonstrates the client+admin combination.
 select public.seed_test_user('clientadmin@prdf.test',     'Test Client Admin',    'Prdf-Test-2026!', array['Client', 'Admin']);
 
+-- Client portal redesign: one client per hub state. Their applications are
+-- seeded in seed-test-applications.sql (docs/design/client-portal-plan/phase-0-setup.md §4.3).
+select public.seed_test_user('client.none@moflow.test',      'Nomsa None',      'Prdf-Test-2026!', array['Client']);
+select public.seed_test_user('client.draft@moflow.test',     'Dineo Draft',     'Prdf-Test-2026!', array['Client']);
+select public.seed_test_user('client.submitted@moflow.test', 'Sipho Submitted', 'Prdf-Test-2026!', array['Client']);
+select public.seed_test_user('client.info@moflow.test',      'Inga Info',       'Prdf-Test-2026!', array['Client']);
+select public.seed_test_user('client.board@moflow.test',     'Bontle Board',    'Prdf-Test-2026!', array['Client']);
+select public.seed_test_user('client.overdue@moflow.test',   'Olwethu Overdue', 'Prdf-Test-2026!', array['Client']);
+select public.seed_test_user('client.multi@moflow.test',     'Mpho Multi',      'Prdf-Test-2026!', array['Client']);
+select public.seed_test_user('client.loan@moflow.test',      'Lerato Loan',     'Prdf-Test-2026!', array['Client']);
+select public.seed_test_user('client.rejected@moflow.test',  'Refilwe Rejected','Prdf-Test-2026!', array['Client']);
+
 -- ---------------------------------------------------------------------------
 -- Verify: list the seeded accounts and their resolved roles.
 -- ---------------------------------------------------------------------------
@@ -137,7 +150,7 @@ select u.email,
 from auth.users u
 left join public.user_roles ur on ur.user_id = u.id
 left join public.roles r on r.id = ur.role_id
-where u.email like '%@prdf.test'
+where u.email like '%@prdf.test' or u.email like '%@moflow.test'
 group by u.email
 order by u.email;
 

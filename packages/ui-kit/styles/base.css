@@ -1,0 +1,65 @@
+/* ================================================================
+   ui-kit base — fonts, fixed (non-tenant) tokens, element defaults.
+   Imported FIRST in both apps' main.tsx; see
+   docs/design/client-portal-plan/README.md §3.2 for the order.
+   Tenant tokens (--brand-*, --status-*, --fs-*, --radius-*, …) are
+   written at runtime by ui-kit/theme/applyTenantTheme.ts.
+   ================================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+
+:root {
+  --ground: #F5F1EA;            /* overridden by tenant-theme when the tenant sets ground */
+  --ink: #1B2A21;
+  --muted: #5A6157;
+  --line: #E3DCCF;
+  --line-strong: #CFC6B5;
+  --attention: #C2410C;
+  --attention-text: #9A3412;
+  --focus-ring: 0 0 0 3px rgba(31, 81, 53, .35);
+  --tap-min: 44px;
+  --tap-primary: 52px;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+@media (min-width: 768px) { :root { --tap-primary: 48px; } }
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body, 16px);
+  line-height: var(--lh-body, 1.5);
+}
+h1, h2, h3 {
+  font-family: var(--font-heading, var(--font-sans));
+  font-weight: 800;
+  line-height: var(--lh-tight, 1.2);
+  text-transform: none;
+  letter-spacing: 0;
+}
+h1 { font-size: var(--fs-title); }
+h2 { font-size: var(--fs-heading); }
+h3 { font-size: var(--fs-subheading); }
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.ui-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.money, .ui-money { font-variant-numeric: tabular-nums; }
+.ui-visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
