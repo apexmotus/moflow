@@ -1,6 +1,7 @@
 import type { TenantConfig } from './schema';
 import { prdf } from './tenants/prdf';
 import { kgolo } from './tenants/kgolo';
+import { moflow } from './tenants/moflow';
 
 /**
  * Runtime tenant resolution for the frontends
@@ -15,7 +16,7 @@ import { kgolo } from './tenants/kgolo';
  * Cost of the trade: every tenant's branding ships in every bundle. At a
  * handful of tenants that is kilobytes. Revisit past roughly 20.
  */
-export const TENANTS: readonly TenantConfig[] = [prdf, kgolo];
+export const TENANTS: readonly TenantConfig[] = [prdf, kgolo, moflow];
 
 export type { TenantConfig };
 

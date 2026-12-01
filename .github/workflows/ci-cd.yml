@@ -254,6 +254,18 @@ jobs:
       - name: Test tenant resolution
         run: node packages/tenant-config/test-resolution.mjs
 
+      # Every tenant config parses, clears the WCAG contrast guard on brand-800,
+      # and names only status icons the ui-kit Icon knows (client portal
+      # redesign, phase 1 §4.4). A tenant that fails must fail the build, not
+      # ship unreadable buttons.
+      - name: Test tenant config
+        run: node packages/tenant-config/test-tenant-config.mjs
+
+      # MoneyField groups digits while typing; these helpers put the caret
+      # back after each reformat. Off by one and every keystroke jumps it.
+      - name: Test money field
+        run: node packages/ui-kit/test-money-field.mjs
+
       # Field-level error parsing (docs/validation-spec.md §C1). Guards the
       # regression this replaced: stringifying the response body into an Error
       # message, which silently discarded the server's per-field `errors` and

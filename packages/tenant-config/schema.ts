@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { contrastRatio, isHex } from './contrast';
 
 // Plain TypeScript, imported via relative paths from client-ui/admin-ui —
 // deliberately not a workspace package yet. See platform-architecture-design.md
@@ -40,6 +41,8 @@ const colorSchema = z.object({
   }),
   brandOn: colorValue,
   surface: colorValue,
+  /** Page background. Optional; the theme falls back to the Grove sand (#F5F1EA). */
+  ground: hexColor.optional(),
   status: z.object({
     verified: statusTokenSchema,
     pending: statusTokenSchema,
@@ -111,8 +114,19 @@ const featuresSchema = z.object({
 // rather than silently falling back to something.
 const wizardStepId = z.enum(['businessProfile', 'financials', 'loanDetails', 'documents', 'review']);
 
+// Optional grouping of steps into the application's chapters (client portal
+// redesign spec §7.2). 'review' is always the final screen, outside the
+// chapters — enforced in tenantConfigSchema's refinement below, which can see
+// `steps` as well.
+const wizardChapterSchema = z.object({
+  id: z.enum(['business', 'money', 'documents']),
+  label: z.string().min(1),
+  steps: z.array(wizardStepId).min(1),
+});
+
 const wizardSchema = z.object({
   steps: z.array(wizardStepId).min(1),
+  chapters: z.array(wizardChapterSchema).optional(),
   screensPerStep: z.number().int().positive(),
   showStepCounter: z.boolean(),
 });
@@ -122,8 +136,12 @@ const wizardSchema = z.object({
 // The intro line lives in `copy['eligibility.intro']`, not here, since
 // tenants/kgolo.ts already defines it there — no need for two homes for the
 // same string.
+// `question`/`help` drive the yes/no questions on /check (redesign spec
+// Screen 2). Optional: a tenant without them keeps the full checklist there.
 const eligibilitySectionSchema = z.object({
   label: z.string().min(1),
+  question: z.string().min(1).optional(),
+  help: z.string().min(1).optional(),
   items: z.array(z.string().min(1)).min(1),
 });
 
@@ -170,6 +188,52 @@ export const tenantConfigSchema = z.object({
   features: featuresSchema,
   wizard: wizardSchema,
   eligibility: eligibilitySchema,
+}).superRefine((cfg, ctx) => {
+  // Chapters: each step in at most one chapter, never 'review', and only
+  // steps the tenant actually runs.
+  const chapters = cfg.wizard.chapters ?? [];
+  const seen = new Set<string>();
+  chapters.forEach((chapter, i) => {
+    chapter.steps.forEach((step, j) => {
+      const path = ['wizard', 'chapters', i, 'steps', j];
+      if (step === 'review') {
+        ctx.addIssue({ code: 'custom', path, message: `${cfg.id}: 'review' is the final screen and can't sit in a chapter` });
+      } else if (seen.has(step)) {
+        ctx.addIssue({ code: 'custom', path, message: `${cfg.id}: step '${step}' appears in more than one chapter` });
+      } else if (!cfg.wizard.steps.includes(step)) {
+        ctx.addIssue({ code: 'custom', path, message: `${cfg.id}: chapter step '${step}' is not in wizard.steps` });
+      }
+      seen.add(step);
+    });
+  });
+
+  // Contrast guard (redesign spec §4.4): brand-800 carries white text on
+  // buttons and is the link colour on white, so both must clear WCAG AA.
+  const brand800 = cfg.color.brand[800];
+  const onWhite = contrastRatio(brand800, '#FFFFFF');
+  if (onWhite < 4.5) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['color', 'brand', 800],
+      message: `${cfg.id}: brand-800 ${brand800} on #FFFFFF is ${onWhite.toFixed(2)}:1, below 4.5:1`,
+    });
+  }
+  if (!isHex(cfg.color.brandOn)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['color', 'brandOn'],
+      message: `${cfg.id}: brandOn must be a hex colour for the contrast guard (got '${cfg.color.brandOn}')`,
+    });
+  } else {
+    const onBrand = contrastRatio(cfg.color.brandOn, brand800);
+    if (onBrand < 4.5) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['color', 'brandOn'],
+        message: `${cfg.id}: brandOn ${cfg.color.brandOn} on brand-800 ${brand800} is ${onBrand.toFixed(2)}:1, below 4.5:1`,
+      });
+    }
+  }
 });
 
 export type TenantConfig = z.infer<typeof tenantConfigSchema>;

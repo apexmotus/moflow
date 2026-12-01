@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap');
 
 /* ================================================================
    PRDF LMS — Global Stylesheet
@@ -74,31 +73,12 @@ img {
 
   /* ---- Aliases: existing token names mapped onto the canonical palette ---- */
   /* Core */
-  --bg: var(--ground);
-  --bg-gradient: linear-gradient(135deg, #f6f7fc 0%, #eef1fb 100%);
-  --surface: var(--panel);
-  --text: var(--ink);
-  --muted: var(--ink-soft);
-  --border: var(--hair-strong);
-  --border-light: var(--hair);
 
   /* Brand */
-  --brand: var(--accent);
-  --brand-accent: #6b82ff;
-  --brand-dark: var(--accent-deep);
-  --brand-soft: var(--accent-wash);
   --brand-mid: var(--accent);
-  --brand-tint: rgba(63, 91, 255, 0.12);
 
   /* Semantic */
-  --link: var(--accent);
   --link-focus-ring: var(--accent-line);
-  --danger: var(--crit);
-  --danger-soft: var(--crit-wash);
-  --ok: var(--good);
-  --ok-soft: var(--good-wash);
-  --alert: var(--warn);
-  --alert-soft: var(--warn-wash);
   --success: var(--good);
   --warning: var(--warn);
 
@@ -154,13 +134,8 @@ img {
   --skeleton-mid: #dfe3f4;
 
   /* Typography */
-  --font-heading: 'Anton', sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --font-caption: 'Geist', sans-serif;
-  --font-data: 'IBM Plex Mono', monospace;
 
   /* Misc */
-  --radius: 8px;
   --shadow: 0 1px 2px rgba(16, 18, 26, 0.05), 0 8px 24px rgba(16, 18, 26, 0.06);
   --shadow-soft: 0 1px 2px rgba(16, 18, 26, 0.04), 0 4px 12px rgba(16, 18, 26, 0.05);
   --shadow-sharp: 0 2px 6px rgba(16, 18, 26, 0.12);

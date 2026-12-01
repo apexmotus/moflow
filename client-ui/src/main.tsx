@@ -12,7 +12,11 @@ import { applyTenantTheme } from './lib/applyTenantTheme'
 import { resolveTenant, setActiveTenant, assertNoDomainCollisions } from '../../packages/tenant-config'
 import { UnknownTenant } from '../../packages/ui-kit/components/UnknownTenant'
 import { env } from './lib/config/env'
+// Order matters (docs/design/client-portal-plan/README.md §3.2): ui-kit base
+// first, legacy rules next, new components last so they win.
+import '../../packages/ui-kit/styles/base.css'
 import './styles/global.css'
+import '../../packages/ui-kit/styles/components.css'
 
 // Safe to skip entirely when unset — Sentry.init isn't called at all rather
 // than called with an empty DSN, avoiding noisy SDK warnings in local dev.
