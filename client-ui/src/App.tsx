@@ -14,9 +14,12 @@ import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { HomePage } from './pages/HomePage'
-import { ApplyPage } from './pages/ApplyPage'
+import { ApplyLayout, ApplicationIdRedirect, FirstIncompleteRedirect } from './features/applications/ApplyLayout'
+import { BusinessChapter } from './pages/apply/BusinessChapter'
+import { MoneyChapter } from './pages/apply/MoneyChapter'
+import { DocumentsChapter } from './pages/apply/DocumentsChapter'
+import { ReviewPage } from './pages/apply/ReviewPage'
 import { ApplicationsPage } from './pages/ApplicationsPage'
-import { ApplicationReviewPage } from './pages/ApplicationReviewPage'
 import { StatusPage } from './pages/StatusPage'
 import { DocumentsPage } from './pages/DocumentsPage'
 import { LoansPage } from './pages/LoansPage'
@@ -110,9 +113,18 @@ export function App() {
                       applications at all has nothing to list, so they go
                       straight into the wizard rather than to an empty table. */}
                   <Route path="/applications" element={<ApplicationsPage session={session as Session} me={meQuery.data!} />} />
-                  <Route path="/applications/:id" element={<ApplicationReviewPage session={session as Session} me={meQuery.data!} />} />
+                  {/* Now the read-only Review screen (phase 4). */}
+                  <Route path="/applications/:id" element={<ApplicationIdRedirect />} />
                 </Route>
-                <Route path="/apply" element={<ApplyPage session={session as Session} me={meQuery.data!} />} />
+                {/* The application chapters share one draft through ApplyLayout. */}
+                <Route path="/apply" element={<ApplyLayout session={session as Session} me={meQuery.data!} />}>
+                  <Route index element={<FirstIncompleteRedirect />} />
+                  <Route path="business" element={<BusinessChapter />} />
+                  <Route path="money" element={<MoneyChapter />} />
+                  <Route path="documents" element={<DocumentsChapter />} />
+                  <Route path="review" element={<ReviewPage />} />
+                  <Route path="*" element={<Navigate to="/apply" replace />} />
+                </Route>
                 <Route path="/documents" element={<DocumentsPage session={session as Session} me={meQuery.data!} />} />
                 <Route path="/loans" element={<LoansPage session={session as Session} />} />
                 <Route path="/loans/:id" element={<LoanDetailsPage session={session as Session} />} />

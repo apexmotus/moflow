@@ -14,7 +14,8 @@ export type DocumentsRepository = {
     docType: string,
     file: File,
     status?: string,
-    onProgress?: UploadProgressHandler
+    onProgress?: UploadProgressHandler,
+    signal?: AbortSignal
   ) => Promise<ApplicationDocument>
   presignUpload: (
     applicationId: string,

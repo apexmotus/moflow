@@ -15,8 +15,9 @@ export function createDocumentsUseCases(accessToken: string) {
       docType: string,
       file: File,
       status = 'Uploaded',
-      onProgress?: UploadProgressHandler
-    ) => repository.uploadDocument(applicationId, docType, file, status, onProgress),
+      onProgress?: UploadProgressHandler,
+      signal?: AbortSignal
+    ) => repository.uploadDocument(applicationId, docType, file, status, onProgress, signal),
     verifyDocument: (applicationId: string, documentId: string, note?: string) =>
       repository.verifyDocument(applicationId, documentId, 'Verified', note),
     rejectDocument: (applicationId: string, documentId: string, note?: string) =>

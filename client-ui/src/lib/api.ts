@@ -384,10 +384,16 @@ export type UploadProgressHandler = (fraction: number) => void
 export function uploadToSignedUrl(
   uploadUrl: string,
   file: File,
-  onProgress?: UploadProgressHandler
+  onProgress?: UploadProgressHandler,
+  signal?: AbortSignal
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest()
+    if (signal?.aborted) {
+      reject(new Error('Upload cancelled.'))
+      return
+    }
+    signal?.addEventListener('abort', () => request.abort(), { once: true })
     request.open('PUT', uploadUrl, true)
     request.setRequestHeader('Content-Type', file.type || 'application/octet-stream')
 

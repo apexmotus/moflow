@@ -114,7 +114,7 @@ export function AppShell({ session, me }: AppShellProps) {
               </div>
             </header>
           )}
-          <main id="main" className="ui-main" tabIndex={-1}>
+          <main id="main" className={inFlow ? 'ui-main ui-main--flow' : 'ui-main'} tabIndex={-1}>
             <Outlet context={{ session, me }} />
           </main>
         </div>

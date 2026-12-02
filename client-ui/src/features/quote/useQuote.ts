@@ -22,12 +22,22 @@ export type UseQuote = {
   estimate: IndicativeQuote | null
 }
 
+/** Where the amount and term live. The calculator context, unless given. */
+export type QuoteStore = {
+  amount: number
+  term: number
+  hasInteracted: boolean
+  setCalculator: (amount: number, term: number) => void
+}
+
 /**
  * Screen 1's state: the stored quote, the product's limits and the estimate.
  * The maths is indicativeQuote(), unchanged. Typed amounts are never clamped.
  */
-export function useQuote(): UseQuote {
-  const { amount: storedAmount, term: storedTerm, hasInteracted, setCalculator } = useCalculator()
+export function useQuote(store?: QuoteStore): UseQuote {
+  // Phase 4's Change sheet passes a local store, so Cancel can discard edits.
+  const context = useCalculator()
+  const { amount: storedAmount, term: storedTerm, hasInteracted, setCalculator } = store ?? context
   const productQuery = useActiveLoanProduct()
   const pricingQuery = usePublicPricingConfig()
   const product = productQuery.data

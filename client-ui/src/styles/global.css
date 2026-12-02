@@ -4450,3 +4450,76 @@ html {
 .login-links { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; color: var(--muted); }
 .login-links p { margin: 0; }
 .login-links .ui-button { padding-left: 0; }
+
+/* ================================================================
+   Redesign: application chapters and review (Screens 4–7). Plan phase 4.
+   ================================================================ */
+.apply-page { min-height: 100%; background: var(--ground); color: var(--ink); }
+.apply-page--loading { padding: 24px 16px; max-width: 720px; margin: 0 auto; }
+.apply-page__main {
+  max-width: 720px; margin: 0 auto; padding: 24px 16px 0;
+  display: flex; flex-direction: column; gap: var(--gap-row, 16px);
+}
+.apply-page__intro { display: flex; flex-direction: column; gap: 8px; }
+.apply-page__intro h1 { margin: 0; }
+.apply-page__sub { margin: 0; color: var(--muted); }
+@media (min-width: 768px) { .apply-page__main { padding: 40px 24px 48px; } }
+
+.apply-form { display: flex; flex-direction: column; gap: var(--gap-row, 16px); }
+.apply-form__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.apply-form__section { margin: 16px 0 0; font-size: var(--fs-subheading); }
+.apply-form__group { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px; }
+.apply-form__group legend { padding: 0; margin-bottom: 10px; }
+.apply-form__quote { display: flex; flex-direction: column; gap: 6px; border-radius: var(--radius-card); }
+.apply-form__quote:focus-visible { box-shadow: var(--focus-ring); outline: none; }
+/* AddressFields still uses the legacy markup; stack it like the new fields. */
+.apply-form .address-fields { display: flex; flex-direction: column; gap: var(--gap-row, 16px); }
+.apply-form .address-fields__row { display: grid; grid-template-columns: 1fr; gap: var(--gap-row, 16px); }
+.apply-form .address-fields .form-field { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.apply-form .address-fields label {
+  font-size: 14px; font-weight: 600; color: var(--ink);
+  text-transform: none; letter-spacing: normal;
+}
+.apply-form .address-fields input, .apply-form .address-fields select {
+  width: 100%; min-height: 48px; padding: var(--pad-control, 0 14px);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-control);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 16px;
+}
+.apply-form .address-fields .field-error { font-size: 13px; font-weight: 600; color: var(--status-rejected-fg); }
+@media (min-width: 768px) { .apply-form .address-fields__row { grid-template-columns: 1fr 1fr; } }
+.apply-sheet__actions { display: flex; flex-direction: column; gap: 4px; }
+
+.apply-docs {
+  list-style: none; margin: 0; padding: 0 var(--pad-card, 16px);
+  border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface);
+}
+
+.upload-sheet { display: flex; flex-direction: column; gap: 14px; }
+.upload-sheet p { margin: 0; }
+.upload-sheet__hint { color: var(--muted); }
+.upload-sheet__rule { font-size: 13px; color: var(--muted); text-align: center; }
+.upload-sheet__files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.upload-sheet__files li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.upload-sheet__name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.upload-sheet__flag { font-size: 13px; color: var(--status-rejected-fg); font-weight: 600; }
+.upload-sheet__drop {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 28px 16px; border: 2px dashed var(--line-strong); border-radius: var(--radius-card); text-align: center; color: var(--muted);
+}
+.upload-sheet__drop.is-dragging { border-color: var(--brand-800); background: var(--brand-50); }
+.upload-sheet__drop .ui-icon { font-size: 22px; color: var(--brand-800); }
+.upload-sheet__problems { list-style: none; margin: 0; padding: 12px; border-radius: var(--radius-control); background: var(--status-rejected-bg); color: var(--status-rejected-fg); display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+
+.review-cards { display: flex; flex-direction: column; gap: 12px; }
+.review-docs { margin: 0; font-weight: 600; }
+.review-docs--pending { color: var(--status-pending-fg); display: flex; align-items: center; gap: 6px; }
+.review-agreement { margin: 8px 0 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px; }
+.review-agreement legend { padding: 0; margin-bottom: 10px; }
+.review-agreement legend h2 { margin: 0; font-size: var(--fs-subheading); }
+.review-status { margin: 0; padding: 12px 14px; border-radius: var(--radius-control); }
+.review-status p { margin: 0; }
+.review-status ul { margin: 6px 0 0; padding-left: 20px; }
+.review-status a { color: inherit; font-weight: 700; }
+.review-status--pending { background: var(--status-pending-bg); color: var(--status-pending-fg); }
+.review-status--error { background: var(--status-rejected-bg); color: var(--status-rejected-fg); }
+.review-prompts { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }

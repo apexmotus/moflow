@@ -168,7 +168,7 @@ export function RegisterPage() {
         savePendingQuote(pending)
       }
     }
-    navigate('/apply') // '/apply/business' once phase 4's chapter routes land
+    navigate('/apply') // resumes at the first incomplete chapter
   }
 
   if (checkEmail) {

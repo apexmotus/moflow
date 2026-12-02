@@ -21,10 +21,11 @@ export function createApiDocumentsAdapter(accessToken: string): DocumentsReposit
       docType: string,
       file: File,
       status?: string,
-      onProgress?: UploadProgressHandler
+      onProgress?: UploadProgressHandler,
+      signal?: AbortSignal
     ): Promise<ApplicationDocument> {
       const presign = await presignUpload(accessToken, applicationId, docType, file.name, file.type)
-      await uploadToSignedUrl(presign.uploadUrl, file, onProgress)
+      await uploadToSignedUrl(presign.uploadUrl, file, onProgress, signal)
       return confirmUpload(accessToken, applicationId, docType, presign.storagePath, status)
     },
     presignUpload: (applicationId: string, docType: string, fileName: string, contentType?: string) =>

@@ -1,5 +1,6 @@
 import type { ApplicationDetails, ApplicationDocument } from '../../lib/api'
 import { DOCUMENT_LABELS, expectedFileCount } from '../../lib/requirements'
+import { normalisePurposeCategory } from '../../../../packages/domain/purposes'
 import type { Step1Data, Step2Data, Step3Data, WizardFormState } from './validation'
 
 export type ReviewDocRow = {
@@ -220,7 +221,7 @@ export function buildReviewModelFromApplication(
     loan: {
       amount: details.requestedAmount,
       term: details.termMonths,
-      category: s3?.loanPurposeCategory || purpose.category || '—',
+      category: normalisePurposeCategory(s3?.loanPurposeCategory || purpose.category) || '—',
       purpose: s3?.purpose || purpose.text || '',
     },
     documentRows: rows,

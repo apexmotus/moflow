@@ -24,6 +24,8 @@ export type DocumentRequirement = {
   docType: string
   isRequired: boolean
   allowsMultiple: boolean
+  /** The status at which the document is needed; 'Submitted' means before submit. */
+  requiredAtStatus: string
 }
 
 type LoanProductResponse = {
@@ -40,6 +42,7 @@ type DocumentRequirementResponse = {
   docType: string
   isRequired: boolean
   allowsMultiple: boolean
+  requiredAtStatus: string
 }
 
 const apiBaseUrl = env.VITE_API_BASE_URL
@@ -93,6 +96,7 @@ export function useDocumentRequirements(loanProductId: string | undefined, acces
         docType: row.docType,
         isRequired: row.isRequired,
         allowsMultiple: row.allowsMultiple,
+        requiredAtStatus: row.requiredAtStatus,
       }))
     },
     enabled: Boolean(loanProductId) && Boolean(accessToken),

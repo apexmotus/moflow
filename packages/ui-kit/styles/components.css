@@ -327,3 +327,73 @@
   background: var(--status-rejected-bg); color: var(--status-rejected-fg); font-weight: 600;
 }
 .ui-inline-error p { margin: 0; }
+
+/* ---------- Application flow (phase 4) ---------- */
+.ui-main--flow, .ui-shell--no-tabbar .ui-main--flow { max-width: none; padding: 0; }
+
+.ui-flow-header {
+  position: sticky; top: 0; z-index: 25;
+  background: var(--ground); border-bottom: 1px solid var(--line);
+  padding: 4px 8px 10px;
+}
+.ui-flow-header__row { display: flex; align-items: center; gap: 4px; min-height: 48px; }
+.ui-flow-header__title { flex: 1; margin: 0; font-weight: 800; font-size: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-flow-header__progress { display: flex; flex-direction: column; gap: 6px; padding: 2px 8px 0; }
+.ui-flow-header__chapter { margin: 0; font-size: 13px; color: var(--muted); }
+.ui-flow-header__row, .ui-flow-header__progress { max-width: 720px; margin-inline: auto; width: 100%; }
+
+.ui-save-state { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--brand-800); padding: 0 4px; }
+.ui-save-state--saving { color: var(--muted); }
+.ui-save-state--error { color: var(--status-pending-fg); background: var(--status-pending-bg); border-radius: var(--radius-pill); padding: 4px 10px; }
+
+.ui-progress-segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.ui-progress-segments__seg { height: 6px; border-radius: 3px; background: var(--line); }
+.ui-progress-segments__seg.is-done { background: var(--brand-800); }
+
+.ui-summary-card {
+  padding: var(--pad-card); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.ui-summary-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ui-summary-card__head h2 { margin: 0; font-size: var(--fs-subheading); }
+.ui-summary-card__edit { display: inline-flex; align-items: center; min-height: var(--tap-min); padding: 0 4px; font-weight: 700; color: var(--brand-800); }
+.ui-summary-card__rows { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.ui-summary-card__row { display: flex; justify-content: space-between; gap: 16px; }
+.ui-summary-card__row dt { color: var(--muted); }
+.ui-summary-card__row dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+.ui-doc-row {
+  display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px;
+  padding: 14px 0; border-bottom: 1px solid var(--line);
+}
+.ui-doc-row:last-child { border-bottom: 0; }
+.ui-doc-row__circle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--status-missing-bg); color: var(--status-missing-fg);
+}
+.ui-doc-row--uploaded .ui-doc-row__circle { background: var(--brand-800); color: var(--brand-on); }
+.ui-doc-row--rejected .ui-doc-row__circle { background: var(--status-rejected-bg); color: var(--status-rejected-fg); }
+.ui-doc-row--uploading .ui-doc-row__circle { background: var(--brand-50); color: var(--brand-800); }
+.ui-doc-row__body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ui-doc-row__body p { margin: 0; }
+.ui-doc-row__label { font-weight: 700; }
+.ui-doc-row__label-full { display: none; }
+.ui-doc-row__subline { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.ui-doc-row--rejected .ui-doc-row__subline { color: var(--status-rejected-fg); font-weight: 600; }
+.ui-doc-row__note { font-size: 13px; }
+.ui-doc-row__note--pending { color: var(--status-pending-fg); }
+.ui-doc-row__note--error { color: var(--status-rejected-fg); }
+.ui-doc-row__bar { display: block; height: 4px; margin-top: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.ui-doc-row__bar span { display: block; height: 100%; background: var(--brand-800); transition: width var(--motion-fast, 120ms) linear; }
+@media (min-width: 768px) {
+  .ui-doc-row__label-short { display: none; }
+  .ui-doc-row__label-full { display: inline; }
+}
+
+.ui-link-button {
+  display: inline-flex; align-items: center; min-height: var(--tap-min); padding: 0;
+  border: 0; background: none; font: inherit; font-weight: 700; color: var(--brand-800);
+  text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.ui-button.is-aria-disabled { opacity: .5; cursor: not-allowed; }

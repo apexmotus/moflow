@@ -1,11 +1,8 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
-import type { ApplicationDocument, CreateApplicationInput, MeResponse, FieldError as FieldErrorItem } from '../lib/api'
-import { ApiError } from '../lib/api'
+import type { ApplicationDocument, MeResponse, FieldError as FieldErrorItem } from '../lib/api'
 import { useCalculator } from '../contexts/CalculatorContext'
-import { useToast } from '../components/shared/ToastProvider'
 import { CardSkeleton } from '../components/shared/Skeletons'
 import { WizardProgress } from '../components/shared/WizardProgress'
 import { FileDropzone } from '../components/shared/FileDropzone'
@@ -16,9 +13,8 @@ import { AddressFields, type AddressValue } from '../components/shared/AddressFi
 import { WizardCostCard } from '../components/shared/WizardCostCard'
 import { RATE_PROFILE_LABEL } from '../lib/loanCalc'
 import { formatIndicativeRate, indicativeQuote, type IndicativeQuote } from '../lib/creditQuote'
-import { useActiveLoanProduct, useDocumentRequirements, type LoanProduct } from '../../../packages/client-core/useLoanProduct'
+import type { LoanProduct } from '../../../packages/client-core/useLoanProduct'
 import { usePublicPricingConfig } from '../../../packages/client-core/usePricingConfig'
-import { DOCUMENT_LABELS, expectedFileCount } from '../lib/requirements'
 import { activeTenant } from '../../../packages/tenant-config'
 // Offered list only — the API accepts these plus the retired ones, so a client
 // profile written before 2026-07-15 still round-trips. See constraints.ts.
@@ -32,9 +28,7 @@ import {
   type Step3Data,
   type WizardFormState,
 } from '../features/applications/validation'
-import { createApplicationsUseCases } from '../logic/usecases/applications'
-import { createDraftFromQuote, takePendingQuote } from '../lib/pendingQuote'
-import { createDocumentsUseCases } from '../logic/usecases/documents'
+import { missingDocTypes, useApplicationDraft } from '../features/applications/useApplicationDraft'
 import { ConsentModal } from '../components/shared/ConsentModal'
 import { DocumentCheckModal, type DocumentCheckItem } from '../components/shared/DocumentCheckModal'
 import { UploadProgressRow, type ActiveUpload } from '../components/shared/UploadProgressRow'
@@ -43,8 +37,6 @@ import { buildReviewModelFromWizard, type DocSlot } from '../features/applicatio
 import type { ConsentPayload } from '../features/consent/consentItems'
 
 const STEPS = ['Business Profile', 'Financials', 'Loan Details', 'Documents', 'Review']
-
-
 
 const SA_BANKS = [
   'Absa', 'African Bank', 'Bidvest Bank', 'Capitec Bank', 'Discovery Bank',
@@ -66,65 +58,6 @@ const LOAN_PURPOSES = [
   'Other'
 ]
 
-function missingDocTypes(documents: ApplicationDocument[], requiredTypes: string[]): string[] {
-  return requiredTypes.filter((t) => !documents.some((d) => d.docType === t))
-}
-
-// Whether the wizard holds enough to be worth persisting as a draft — avoids
-// creating junk draft rows for users who land on the wizard and leave.
-function hasMeaningfulData(data: WizardFormState): boolean {
-  const { step1: s1, step2: s2, step3: s3 } = data
-  return Boolean(
-    s1?.businessName?.trim() ||
-    s1?.registrationNo?.trim() ||
-    s1?.industry ||
-    s1?.addressLine1?.trim() ||
-    s1?.sarsTaxPin?.trim() ||
-    (s2 && (s2.monthlyRevenue || s2.numberOfEmployees || s2.bankName)) ||
-    s3?.purpose?.trim() ||
-    s3?.loanPurposeCategory
-  )
-}
-
-
-// ----------------------------------------------------------------
-// Wizard state / reducer
-// ----------------------------------------------------------------
-type WizardState = {
-  currentStep: number
-  data: WizardFormState
-}
-
-type WizardAction =
-  | { type: 'NEXT' }
-  | { type: 'PREV' }
-  | { type: 'SET_STEP1'; payload: Step1Data }
-  | { type: 'SET_STEP2'; payload: Step2Data }
-  | { type: 'SET_STEP3'; payload: Step3Data }
-  | { type: 'GOTO_STEP'; step: number }
-  | { type: 'HYDRATE'; payload: { data: WizardFormState; currentStep: number } }
-
-function wizardReducer(state: WizardState, action: WizardAction): WizardState {
-  switch (action.type) {
-    case 'HYDRATE':
-      return { currentStep: action.payload.currentStep, data: action.payload.data }
-    case 'NEXT':
-      return { ...state, currentStep: Math.min(state.currentStep + 1, 5) }
-    case 'PREV':
-      return { ...state, currentStep: Math.max(state.currentStep - 1, 1) }
-    case 'SET_STEP1':
-      return { ...state, data: { ...state.data, step1: action.payload } }
-    case 'SET_STEP2':
-      return { ...state, data: { ...state.data, step2: action.payload } }
-    case 'SET_STEP3':
-      return { ...state, data: { ...state.data, step3: action.payload } }
-    case 'GOTO_STEP':
-      return { ...state, currentStep: Math.max(1, Math.min(action.step, 5)) }
-    default:
-      return state
-  }
-}
-
 // ----------------------------------------------------------------
 // Main component
 // ----------------------------------------------------------------
@@ -135,41 +68,10 @@ type ApplyPageProps = {
 
 export function ApplyPage({ session }: ApplyPageProps) {
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
-  const toast = useToast()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const { amount, term, setCalculator } = useCalculator()
-
-  const applicationsUseCases = useMemo(
-    () => createApplicationsUseCases(session.access_token),
-    [session.access_token]
-  )
-  const documentsUseCases = useMemo(
-    () => createDocumentsUseCases(session.access_token),
-    [session.access_token]
-  )
-
-  const [state, dispatch] = useReducer(wizardReducer, {
-    currentStep: 1,
-    data: {
-      step1: null,
-      step2: null,
-      step3: { requestedAmount: amount, termMonths: term, purpose: '', loanPurposeCategory: '' },
-      step4: null,
-      step5: { termsAccepted: false },
-    },
-  })
-
-  const { data: loanProduct } = useActiveLoanProduct()
-  const { data: docRequirements = [] } = useDocumentRequirements(loanProduct?.id, session.access_token)
-  const docSlots: DocSlot[] = docRequirements.map((req) => ({
-    type: req.docType,
-    label: DOCUMENT_LABELS[req.docType]?.label ?? req.docType,
-    hint: DOCUMENT_LABELS[req.docType]?.hint ?? '',
-    multiple: req.allowsMultiple,
-    expectedCount: expectedFileCount(req.docType),
-  }))
-  const requiredDocTypes = docSlots.map((s) => s.type)
+  const { amount, term } = useCalculator()
+  const draft = useApplicationDraft(session)
+  const { state, dispatch, loanProduct, docSlots, documents, uploads, savingDraft, savedTick, draftId, discarding } = draft
+  const docBusy = uploads.some((u) => !u.error)
 
   // Priced off the shared credit model (packages/domain/pricing.ts) rather than
   // the monthly-amortising loanCalc helpers — same engine as the admin case
@@ -184,180 +86,6 @@ export function ApplyPage({ session }: ApplyPageProps) {
   const [submitFieldErrors, setSubmitFieldErrors] = useState<FieldErrorItem[]>([])
   const [consentOpen, setConsentOpen] = useState(false)
 
-  // ---- Draft persistence (save & resume) ----
-  const draftParam = searchParams.get('draft')
-  const [draftId, setDraftId] = useState<string | null>(draftParam)
-  const [hydrating, setHydrating] = useState(true)
-  const [savingDraft, setSavingDraft] = useState(false)
-  const [savedTick, setSavedTick] = useState(false)
-  const [discarding, setDiscarding] = useState(false)
-  // In-flight uploads, keyed by a client-side id. A list rather than a single
-  // boolean: the dropzone accepts a multi-file drop, so several PUTs can be
-  // open at once and each needs its own bar.
-  const [uploads, setUploads] = useState<ActiveUpload[]>([])
-  const docBusy = uploads.some((u) => !u.error)
-  // Serialize saves so rapid autosaves never race the "one active draft" index:
-  // each save waits for the previous and reuses the id it established.
-  const draftIdRef = useRef<string | null>(draftParam)
-  const saveChain = useRef<Promise<string | null>>(Promise.resolve(draftParam))
-  const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  // Persisted documents for the current draft (uploaded as they're added).
-  const documentsQuery = useQuery({
-    queryKey: ['draft-documents', draftId],
-    queryFn: () => documentsUseCases.getDocuments(draftId as string),
-    enabled: Boolean(draftId),
-  })
-  const documents = documentsQuery.data ?? []
-
-  // On mount, resume from an explicit ?draft=<id> or the client's single open draft.
-  useEffect(() => {
-    let cancelled = false
-    async function init() {
-      try {
-        let id = draftParam
-        if (!id) {
-          const mine = await applicationsUseCases.getMyDraft()
-          id = mine?.id ?? null
-        }
-        // A quote handed over from sign-up when there was no session yet
-        // (email confirmation on; plan README §4, B7). Only for someone with
-        // no draft: an existing draft already holds their own amount and term.
-        const pending = takePendingQuote()
-        if (pending && !id) {
-          id = await createDraftFromQuote(session.access_token, pending)
-        }
-        if (!id) return
-        const detail = await applicationsUseCases.getApplication(id)
-        if (cancelled) return
-        const ds = (detail.draftState ?? {}) as Partial<WizardFormState> & { currentStep?: number }
-        const step3 = (ds.step3 as Step3Data | undefined) ?? {
-          requestedAmount: detail.requestedAmount,
-          termMonths: detail.termMonths,
-          purpose: '',
-          loanPurposeCategory: '',
-        }
-        const data: WizardFormState = {
-          step1: (ds.step1 as Step1Data) ?? null,
-          step2: (ds.step2 as Step2Data) ?? null,
-          step3,
-          step4: null, // documents are re-collected on resume (Phase 1)
-          step5: { termsAccepted: false },
-          eligibility: ds.eligibility,
-        }
-        const savedStep = ds.currentStep ?? detail.currentStep ?? 1
-        const resumeStep = Math.min(Math.max(savedStep, 1), 5)
-        setCalculator(step3.requestedAmount ?? amount, step3.termMonths ?? term)
-        dispatch({ type: 'HYDRATE', payload: { data, currentStep: resumeStep } })
-        draftIdRef.current = id
-        setDraftId(id)
-        saveChain.current = Promise.resolve(id)
-        if (draftParam !== id) {
-          const next = new URLSearchParams(searchParams)
-          next.set('draft', id)
-          setSearchParams(next, { replace: true })
-        }
-      } catch {
-        // Fall back to a blank wizard.
-      } finally {
-        if (!cancelled) setHydrating(false)
-      }
-    }
-    void init()
-    return () => {
-      cancelled = true
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  function buildDraftPayload(data: WizardFormState, currentStep: number): CreateApplicationInput {
-    const s1 = data.step1
-    const s2 = data.step2
-    const s3 = data.step3
-    return {
-      requestedAmount: s3?.requestedAmount ?? amount,
-      termMonths: s3?.termMonths ?? term,
-      purpose: s3 && (s3.loanPurposeCategory || s3.purpose) ? `${s3.loanPurposeCategory}: ${s3.purpose}` : '',
-      businessName: s1?.businessName,
-      registrationNo: s1?.registrationNo,
-      address: s1
-        ? [s1.addressLine1, s1.addressLine2, s1.city, s1.province, s1.country].filter(Boolean).join(', ')
-        : undefined,
-      province: s1?.province,
-      spatialType: s1?.spatialType,
-      industry: s1?.industry,
-      gender: s1?.gender,
-      isDisabled: s1?.isDisabled,
-      isHdp: s1?.isHdp,
-      isRural: s1?.isRural,
-      isBlackWomenOwned: s1?.isBlackWomenOwned,
-      saCitizenshipPercentage: s1?.saCitizenshipPercentage,
-      isDirectorOperational: s1?.isDirectorOperational,
-      cipcRegistered: s1?.cipcRegistered,
-      sarsTaxPin: s1?.sarsTaxPin,
-      insolventOrDebtReview: s1?.insolventOrDebtReview,
-      monthlyRevenue: s2?.monthlyRevenue,
-      yearsInOperation: s2?.yearsInOperation,
-      monthsInOperation: s2?.monthsInOperation ?? undefined,
-      numberOfEmployees: s2?.numberOfEmployees,
-      bankName: s2?.bankName,
-      currentStep,
-      // Every autosave writes the whole draftState, so anything not edited in
-      // the wizard (the /check answers) has to be written back too.
-      draftState: { step1: s1, step2: s2, step3: s3, currentStep, eligibility: data.eligibility },
-    }
-  }
-
-  async function saveProgress(
-    data: WizardFormState,
-    currentStep: number,
-    opts: { exit?: boolean; silent?: boolean } = {}
-  ): Promise<string | null> {
-    // Don't create a junk draft when nothing meaningful has been entered yet.
-    if (!draftIdRef.current && !hasMeaningfulData(data) && !documents.length) {
-      if (!opts.silent) toast.push('Add a few details before saving.', 'info')
-      return null
-    }
-    setSavingDraft(true)
-    // Chain onto the previous save so concurrent autosaves run one-at-a-time and
-    // the second reuses the id the first established (no duplicate-draft race).
-    const run = saveChain.current.then(async () => {
-      try {
-        const saved = await applicationsUseCases.saveDraft(draftIdRef.current, buildDraftPayload(data, currentStep))
-        if (saved.id !== draftIdRef.current) {
-          draftIdRef.current = saved.id
-          setDraftId(saved.id)
-          const next = new URLSearchParams(searchParams)
-          next.set('draft', saved.id)
-          setSearchParams(next, { replace: true })
-        }
-        setSavedTick(true)
-        if (opts.exit) {
-          toast.push('Draft saved — resume any time from your dashboard.', 'success')
-          queryClient.invalidateQueries({ queryKey: ['home-applications'] })
-          queryClient.invalidateQueries({ queryKey: ['status-applications'] })
-          queryClient.invalidateQueries({ queryKey: ['progress-applications'] })
-          navigate('/status')
-        } else if (!opts.silent) {
-          toast.push('Progress saved.', 'info')
-        }
-        return saved.id
-      } catch (err) {
-        // Autosaves fail quietly; only surface errors for explicit saves.
-        if (!opts.silent) {
-          toast.push(err instanceof Error ? err.message : 'Could not save your draft.', 'error')
-        } else {
-          console.warn('Draft autosave failed:', err)
-        }
-        return draftIdRef.current
-      }
-    })
-    saveChain.current = run.catch(() => draftIdRef.current)
-    const result = await run
-    setSavingDraft(false)
-    return result
-  }
-
   // "Save & finish later" from a step: merge that step's current values, persist,
   // and leave for the dashboard.
   function saveAndExitFromStep(stepNum: number, stepData?: Step1Data | Step2Data | Step3Data) {
@@ -365,160 +93,24 @@ export function ApplyPage({ session }: ApplyPageProps) {
     if (stepNum === 1 && stepData) merged.step1 = stepData as Step1Data
     else if (stepNum === 2 && stepData) merged.step2 = stepData as Step2Data
     else if (stepNum === 3 && stepData) merged.step3 = stepData as Step3Data
-    void saveProgress(merged, stepNum, { exit: true })
-  }
-
-  // Documents are uploaded straight onto the draft, so ensure one exists first.
-  async function ensureDraft(): Promise<string | null> {
-    return draftIdRef.current ?? (await saveProgress(state.data, state.currentStep, { silent: true }))
-  }
-
-  function dismissUpload(uploadId: string) {
-    setUploads((prev) => prev.filter((u) => u.id !== uploadId))
-  }
-
-  async function handleUploadDoc(docType: string, file: File) {
-    const uploadId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-    setUploads((prev) => [
-      ...prev,
-      { id: uploadId, docType, fileName: file.name, size: file.size, progress: 0 },
-    ])
-    try {
-      const id = await ensureDraft()
-      if (!id) throw new Error('Could not start your draft — please try again.')
-      await documentsUseCases.uploadDocumentFlow(id, docType, file, 'Uploaded', (fraction) => {
-        setUploads((prev) => prev.map((u) => (u.id === uploadId ? { ...u, progress: fraction } : u)))
-      })
-      await queryClient.invalidateQueries({ queryKey: ['draft-documents', id] })
-      // Only drop the row once the persisted document is in the cache —
-      // removing it any earlier leaves a frame with neither the bar nor the
-      // uploaded file, which reads as the upload having vanished.
-      setUploads((prev) => prev.filter((u) => u.id !== uploadId))
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Upload failed.'
-      // Kept in the list (not removed) so the failure stays attached to the
-      // slot it belongs to; a toast alone disappears before it is read.
-      setUploads((prev) => prev.map((u) => (u.id === uploadId ? { ...u, error: message } : u)))
-      toast.push(message, 'error')
-    }
-  }
-
-  async function handleRemoveDoc(doc: ApplicationDocument) {
-    try {
-      await documentsUseCases.deleteDocument(doc.applicationId, doc.id)
-      await queryClient.invalidateQueries({ queryKey: ['draft-documents', doc.applicationId] })
-    } catch (err) {
-      toast.push(err instanceof Error ? err.message : 'Could not remove the document.', 'error')
-    }
-  }
-
-  async function handleViewDoc(doc: ApplicationDocument) {
-    try {
-      const url = await documentsUseCases.createSignedUrl(doc.applicationId, doc.id)
-      window.open(url, '_blank', 'noopener')
-    } catch (err) {
-      toast.push(err instanceof Error ? err.message : 'Could not open the document.', 'error')
-    }
-  }
-
-  // Debounced field-level autosave: persist ~1.4s after the user stops editing.
-  function scheduleAutosave(stepNum: number, snapshot: Step1Data | Step2Data | Step3Data) {
-    if (autosaveTimer.current) clearTimeout(autosaveTimer.current)
-    const merged: WizardFormState = { ...state.data }
-    if (stepNum === 1) merged.step1 = snapshot as Step1Data
-    else if (stepNum === 2) merged.step2 = snapshot as Step2Data
-    else if (stepNum === 3) merged.step3 = snapshot as Step3Data
-    setSavedTick(false)
-    autosaveTimer.current = setTimeout(() => {
-      void saveProgress(merged, stepNum, { silent: true })
-    }, 1400)
-  }
-
-  // Clear any pending autosave on unmount.
-  useEffect(() => () => { if (autosaveTimer.current) clearTimeout(autosaveTimer.current) }, [])
-
-  async function discardDraft() {
-    const id = draftIdRef.current
-    if (!id) {
-      navigate('/status')
-      return
-    }
-    if (!window.confirm('Discard this draft application? This cannot be undone.')) return
-    setDiscarding(true)
-    try {
-      if (autosaveTimer.current) clearTimeout(autosaveTimer.current)
-      await saveChain.current.catch(() => null)
-      // Remove uploaded files (storage + rows) before deleting the draft row.
-      for (const doc of documents) {
-        await documentsUseCases.deleteDocument(doc.applicationId, doc.id).catch(() => { })
-      }
-      await applicationsUseCases.deleteApplication(id)
-      draftIdRef.current = null
-      queryClient.invalidateQueries({ queryKey: ['home-applications'] })
-      queryClient.invalidateQueries({ queryKey: ['status-applications'] })
-      queryClient.invalidateQueries({ queryKey: ['progress-applications'] })
-      toast.push('Draft discarded.', 'info')
-      navigate('/status')
-    } catch (err) {
-      toast.push(err instanceof Error ? err.message : 'Could not discard the draft.', 'error')
-      setDiscarding(false)
-    }
+    void draft.saveProgress(merged, stepNum, { exit: true })
   }
 
   async function handleFinalSubmit(consent: ConsentPayload) {
-    const { step1, step2, step3 } = state.data
-
-    if (!step1 || !step2 || !step3) {
-      setConsentOpen(false)
-      setSubmitError('Please complete all steps before submitting.')
-      return
-    }
-
-    // Documents are already uploaded onto the draft; just confirm the set is complete.
-    if (missingDocTypes(documents, requiredDocTypes).length) {
-      setConsentOpen(false)
-      setSubmitError('Please upload all required documents before submitting.')
-      return
-    }
-
     setSubmitting(true)
     setSubmitError(null)
-
-    try {
-      // Persist the latest wizard data onto the client's draft (create if the user
-      // never explicitly saved), then attach consent — resuming a draft submits the
-      // same row rather than creating a duplicate. Let any in-flight autosave settle
-      // first so we submit the same row it created.
-      await saveChain.current.catch(() => null)
-      const saved = await applicationsUseCases.saveDraft(
-        draftIdRef.current,
-        buildDraftPayload({ ...state.data, step1, step2, step3 }, 5)
-      )
-      const appId = saved.id
-      draftIdRef.current = appId
-      setDraftId(appId)
-
-      await applicationsUseCases.recordConsent(appId, consent)
-      await applicationsUseCases.submitApplication(appId)
-
-      queryClient.invalidateQueries({ queryKey: ['applications'] })
-      queryClient.invalidateQueries({ queryKey: ['home-applications'] })
-      queryClient.invalidateQueries({ queryKey: ['status-applications'] })
-
+    const result = await draft.submit(consent)
+    if (result.ok) {
       navigate('/status')
-    } catch (err) {
-      // The server may have rejected specific fields. Those inputs live on
-      // steps 1-3 and aren't mounted here on the review step, so they can't be
-      // highlighted in place — list them instead, rather than collapsing a
-      // precise "monthlyRevenue must be a number" into a generic banner.
-      setSubmitFieldErrors(err instanceof ApiError ? err.errors : [])
-      setSubmitError(err instanceof Error ? err.message : 'Submission failed. Please try again.')
-      setSubmitting(false)
-      setConsentOpen(false)
+      return
     }
+    setSubmitFieldErrors(result.fieldErrors)
+    setSubmitError(result.error)
+    setSubmitting(false)
+    setConsentOpen(false)
   }
 
-  if (hydrating) {
+  if (draft.hydrating) {
     return (
       <main className="auth-wrap">
         <div className="auth-card">
@@ -543,7 +135,7 @@ export function ApplyPage({ session }: ApplyPageProps) {
               <span className="save-status save-status--ok">✓ All changes saved</span>
             ) : null}
             {draftId ? (
-              <button type="button" className="link-btn save-discard" onClick={discardDraft} disabled={discarding}>
+              <button type="button" className="link-btn save-discard" onClick={draft.discardDraft} disabled={discarding}>
                 {discarding ? 'Discarding…' : 'Discard draft'}
               </button>
             ) : null}
@@ -559,11 +151,11 @@ export function ApplyPage({ session }: ApplyPageProps) {
               initial={state.data.step1}
               savingDraft={savingDraft}
               onSaveDraft={(data) => saveAndExitFromStep(1, data)}
-              onAutosave={(data) => scheduleAutosave(1, data)}
+              onAutosave={(data) => draft.scheduleAutosave(1, data)}
               onNext={(data) => {
                 dispatch({ type: 'SET_STEP1', payload: data })
                 dispatch({ type: 'NEXT' })
-                void saveProgress({ ...state.data, step1: data }, 2, { silent: true })
+                void draft.saveProgress({ ...state.data, step1: data }, 2, { silent: true })
               }}
             />
           )}
@@ -572,11 +164,11 @@ export function ApplyPage({ session }: ApplyPageProps) {
               initial={state.data.step2}
               savingDraft={savingDraft}
               onSaveDraft={(data) => saveAndExitFromStep(2, data)}
-              onAutosave={(data) => scheduleAutosave(2, data)}
+              onAutosave={(data) => draft.scheduleAutosave(2, data)}
               onNext={(data) => {
                 dispatch({ type: 'SET_STEP2', payload: data })
                 dispatch({ type: 'NEXT' })
-                void saveProgress({ ...state.data, step2: data }, 3, { silent: true })
+                void draft.saveProgress({ ...state.data, step2: data }, 3, { silent: true })
               }}
               onBack={() => dispatch({ type: 'PREV' })}
             />
@@ -587,11 +179,11 @@ export function ApplyPage({ session }: ApplyPageProps) {
               loanProduct={loanProduct}
               savingDraft={savingDraft}
               onSaveDraft={(data) => saveAndExitFromStep(3, data)}
-              onAutosave={(data) => scheduleAutosave(3, data)}
+              onAutosave={(data) => draft.scheduleAutosave(3, data)}
               onNext={(data) => {
                 dispatch({ type: 'SET_STEP3', payload: data })
                 dispatch({ type: 'NEXT' })
-                void saveProgress({ ...state.data, step3: data }, 4, { silent: true })
+                void draft.saveProgress({ ...state.data, step3: data }, 4, { silent: true })
               }}
               onBack={() => dispatch({ type: 'PREV' })}
             />
@@ -602,15 +194,15 @@ export function ApplyPage({ session }: ApplyPageProps) {
               docSlots={docSlots}
               uploading={docBusy}
               uploads={uploads}
-              onDismissUpload={dismissUpload}
-              onUpload={handleUploadDoc}
-              onRemove={handleRemoveDoc}
-              onView={handleViewDoc}
+              onDismissUpload={draft.dismissUpload}
+              onUpload={(t, f) => void draft.uploadDoc(t, f)}
+              onRemove={(d) => void draft.removeDoc(d)}
+              onView={(d) => void draft.viewDoc(d)}
               savingDraft={savingDraft}
-              onSaveDraft={() => void saveProgress(state.data, 4, { exit: true })}
+              onSaveDraft={() => void draft.saveProgress(state.data, 4, { exit: true })}
               onNext={() => {
                 dispatch({ type: 'NEXT' })
-                void saveProgress(state.data, 5, { silent: true })
+                void draft.saveProgress(state.data, 5, { silent: true })
               }}
               onBack={() => dispatch({ type: 'PREV' })}
             />
@@ -627,7 +219,7 @@ export function ApplyPage({ session }: ApplyPageProps) {
               submitFieldErrors={submitFieldErrors}
               onBack={() => dispatch({ type: 'PREV' })}
               onEditStep={(step) => dispatch({ type: 'GOTO_STEP', step })}
-              onViewDoc={handleViewDoc}
+              onViewDoc={(d) => void draft.viewDoc(d)}
               onOpenConsent={() => {
                 setSubmitError(null)
                 setConsentOpen(true)

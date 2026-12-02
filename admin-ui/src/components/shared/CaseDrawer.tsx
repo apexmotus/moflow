@@ -7,6 +7,7 @@ import { buildLoanName } from '../../../../packages/domain/loanName'
 import { LifecycleRail } from './LifecycleRail'
 import { StatusBadge } from './StatusBadge'
 import { stageLabel } from '../../lib/stageLabels'
+import { normalisePurposeText } from '../../../../packages/domain/purposes'
 
 type CaseDrawerContextValue = {
   /** Open the case-preview drawer for an application id. */
@@ -119,7 +120,7 @@ function CaseDrawerPanel({ accessToken, openId, onClose }: CaseDrawerPanelProps)
       date: detail?.createdAt,
     }) ||
     detail?.clientDetails?.businessName?.trim() ||
-    detail?.purpose ||
+    normalisePurposeText(detail?.purpose) ||
     'Case'
   const clientName = detail?.clientDetails?.fullName?.trim()
 

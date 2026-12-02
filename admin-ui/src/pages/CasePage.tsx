@@ -33,6 +33,7 @@ import type {
 } from '../lib/api'
 import { activeTenant } from '../../../packages/tenant-config'
 import { allowedNextStatuses } from '../../../packages/domain/status'
+import { normalisePurposeText } from '../../../packages/domain/purposes'
 
 type CasePageProps = {
   session: Session
@@ -86,7 +87,7 @@ export function CasePage({ session }: CasePageProps) {
       date: detail?.createdAt,
     }) ||
     detail?.clientDetails?.businessName?.trim() ||
-    detail?.purpose ||
+    normalisePurposeText(detail?.purpose) ||
     'Case'
 
   useSetBreadcrumbs([
@@ -431,7 +432,7 @@ function OverviewTab({ detail }: { detail: ApplicationDetails }) {
       <dt>Term</dt>
       <dd>{detail.termMonths} months</dd>
       <dt>Purpose</dt>
-      <dd>{detail.purpose}</dd>
+      <dd>{normalisePurposeText(detail.purpose)}</dd>
       <dt>Status</dt>
       <dd>{stageLabel(detail.status)}</dd>
       <dt>Created</dt>

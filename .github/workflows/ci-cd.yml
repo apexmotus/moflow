@@ -317,6 +317,9 @@ jobs:
       - name: Test quote flow
         run: node client-ui/scripts/test-quote.mjs
 
+      - name: Test application chapters
+        run: node client-ui/scripts/test-chapters.mjs
+
       - name: Install admin UI
         run: npm ci
         working-directory: admin-ui

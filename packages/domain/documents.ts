@@ -78,6 +78,27 @@ export const DOCUMENT_TYPES: Record<string, DocumentTypeMeta> = {
   },
 }
 
+/**
+ * Short labels for narrow screens (client portal redesign, Screen 6). The full
+ * label is shown from 768px up.
+ */
+export const SHORT_DOC_LABELS: Record<string, string> = {
+  IDDocument: 'ID document',
+  ProofOfAddress: 'Proof of address',
+  BusinessRegistration: 'Company registration (CIPC)',
+  TaxClearance: 'Tax clearance',
+  BankStatement: 'Bank statements',
+  Financials: 'Financial statements',
+  VendorQuotation: 'Vendor quotations',
+  RfqSupplierSpec: 'CSD report',
+  PurchaseOrder: 'Purchase order',
+  TradeReference: 'Trade reference',
+}
+
+export function getShortDocumentLabel(docType: string): string {
+  return SHORT_DOC_LABELS[docType] ?? getDocumentLabel(docType)
+}
+
 /** Falls back to the raw key, so an unrecognised type still renders something. */
 export function getDocumentLabel(docType: string): string {
   return DOCUMENT_TYPES[docType]?.label ?? docType
