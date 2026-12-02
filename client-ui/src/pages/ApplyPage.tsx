@@ -33,6 +33,7 @@ import {
   type WizardFormState,
 } from '../features/applications/validation'
 import { createApplicationsUseCases } from '../logic/usecases/applications'
+import { createDraftFromQuote, takePendingQuote } from '../lib/pendingQuote'
 import { createDocumentsUseCases } from '../logic/usecases/documents'
 import { ConsentModal } from '../components/shared/ConsentModal'
 import { DocumentCheckModal, type DocumentCheckItem } from '../components/shared/DocumentCheckModal'
@@ -219,6 +220,13 @@ export function ApplyPage({ session }: ApplyPageProps) {
           const mine = await applicationsUseCases.getMyDraft()
           id = mine?.id ?? null
         }
+        // A quote handed over from sign-up when there was no session yet
+        // (email confirmation on; plan README §4, B7). Only for someone with
+        // no draft: an existing draft already holds their own amount and term.
+        const pending = takePendingQuote()
+        if (pending && !id) {
+          id = await createDraftFromQuote(session.access_token, pending)
+        }
         if (!id) return
         const detail = await applicationsUseCases.getApplication(id)
         if (cancelled) return
@@ -235,6 +243,7 @@ export function ApplyPage({ session }: ApplyPageProps) {
           step3,
           step4: null, // documents are re-collected on resume (Phase 1)
           step5: { termsAccepted: false },
+          eligibility: ds.eligibility,
         }
         const savedStep = ds.currentStep ?? detail.currentStep ?? 1
         const resumeStep = Math.min(Math.max(savedStep, 1), 5)
@@ -293,7 +302,9 @@ export function ApplyPage({ session }: ApplyPageProps) {
       numberOfEmployees: s2?.numberOfEmployees,
       bankName: s2?.bankName,
       currentStep,
-      draftState: { step1: s1, step2: s2, step3: s3, currentStep },
+      // Every autosave writes the whole draftState, so anything not edited in
+      // the wizard (the /check answers) has to be written back too.
+      draftState: { step1: s1, step2: s2, step3: s3, currentStep, eligibility: data.eligibility },
     }
   }
 

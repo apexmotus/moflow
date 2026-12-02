@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { useCalculator } from '../contexts/CalculatorContext'
-import { formatRand } from '../lib/loanCalc'
+import { safeNext } from '../lib/safeNext'
+import { PublicNav } from '../components/shared/PublicNav'
 import { activeTenant } from '../../../packages/tenant-config'
+import { Button } from '../../../packages/ui-kit/components/Button'
+import { Icon } from '../../../packages/ui-kit/components/Icon'
+import { TextField } from '../../../packages/ui-kit/components/TextField'
 
 export function LoginPage() {
   // Resolved at bootstrap from the hostname (see main.tsx). Called here
@@ -11,7 +14,7 @@ export function LoginPage() {
   // setActiveTenant(), so a module-level call would throw on first import.
   const tenantConfig = activeTenant()
   const navigate = useNavigate()
-  const { amount, term, hasInteracted } = useCalculator()
+  const [params] = useSearchParams()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -31,7 +34,7 @@ export function LoginPage() {
       return
     }
 
-    navigate('/apply')
+    navigate(safeNext(params.get('next')), { replace: true })
   }
 
   async function onForgotPassword() {
@@ -53,83 +56,47 @@ export function LoginPage() {
   }
 
   return (
-    <div className="split-auth">
-      {/* Brand Panel */}
-      <div className="auth-brand-panel">
-        <Link to="/" className="brand-logo" aria-label={`${tenantConfig.displayName} home`}>
-          <img src={tenantConfig.logoPath} alt="" className="brand-logo__mark" />
-          <span>{tenantConfig.displayName}</span>
-        </Link>
-        <div>
-          <h2>Business Finance, Built for Growth</h2>
-          <p>Access the capital your business needs — quickly, transparently, and entirely online.</p>
-        </div>
-        <ul className="auth-brand-bullets">
-          <li><span className="bullet-icon"><i className="fa-solid fa-check" aria-hidden="true" /></span> Apply in about 5 - 10 minutes</li>
-          <li><span className="bullet-icon"><i className="fa-solid fa-check" aria-hidden="true" /></span> NCR-compliant lending process</li>
-          <li><span className="bullet-icon"><i className="fa-solid fa-check" aria-hidden="true" /></span> Dedicated loan officer support</li>
-          <li><span className="bullet-icon"><i className="fa-solid fa-check" aria-hidden="true" /></span> Funds disbursed within 48 hours</li>
-        </ul>
-        {hasInteracted && (
-          <div className="auth-loan-preview">
-            <p>Your selected loan</p>
-            <strong>{formatRand(amount)} over {term} month{term !== 1 ? 's' : ''}</strong>
-          </div>
-        )}
-      </div>
-
-      {/* Form Panel */}
-      <div className="auth-form-panel">
-        <div>
+    <div className="public-page">
+      <PublicNav session={null} />
+      <main id="main" className="public-page__main public-page__main--narrow">
+        <div className="public-page__intro">
           <h1>Welcome back</h1>
-          <p>Sign in to continue your PRDF loan journey.</p>
+          <p className="public-page__sub">Sign in to continue with {tenantConfig.displayName}.</p>
         </div>
-        <form onSubmit={onSubmit} className="form-grid">
-          <label className="form-field">
-            Email address
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-              placeholder="you@business.co.za"
-            />
-          </label>
-          <label className="form-field">
-            Password
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-              placeholder="••••••••"
-            />
-          </label>
-          <button
-            className={`btn btn-primary${loading ? ' btn-loading' : ''}`}
-            type="submit"
-            disabled={loading}
-            style={{ marginTop: '0.5rem' }}
-          >
-            {loading ? '' : 'Sign In'}
-          </button>
+        <form onSubmit={onSubmit} className="register-form">
+          <TextField
+            field="email"
+            label="Email address"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+          />
+          <TextField
+            field="password"
+            label="Password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+          />
+          {error ? <p className="ui-field__error" role="alert"><Icon name="alert" /> {error}</p> : null}
+          {resetSent ? <p className="ui-field__helper" role="status">Password reset email sent. Check your inbox.</p> : null}
+          <Button type="submit" size="lg" fullWidth loading={loading}>
+            Sign in
+          </Button>
         </form>
-        {error ? <p className="text-error" role="alert">{error}</p> : null}
-        {resetSent ? <p style={{ color: 'var(--success)', fontSize: '0.9rem' }}>Password reset email sent. Check your inbox.</p> : null}
-        <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>
-          <button type="button" className="link-btn" onClick={onForgotPassword} disabled={resetting}>
-            {resetting ? 'Sending...' : 'Forgot your password?'}
-          </button>
-        </p>
-        <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>
-          New to PRDF?{' '}
-          <Link to="/register" style={{ fontWeight: 600 }}>
-            Create your account
-          </Link>
-        </p>
-      </div>
+        <div className="login-links">
+          <Button variant="text" onClick={onForgotPassword} disabled={resetting}>
+            {resetting ? 'Sending…' : 'Forgot your password?'}
+          </Button>
+          <p>
+            New here? <Link to="/">Get a quote to start</Link>
+          </p>
+        </div>
+      </main>
     </div>
   )
 }

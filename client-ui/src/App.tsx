@@ -8,10 +8,8 @@ import { RequireRole } from './components/RequireRole'
 import { RequireClientProgress } from './components/RequireClientProgress'
 import { CardSkeleton } from './components/shared/Skeletons'
 import { CalculatorProvider } from './contexts/CalculatorContext'
-import { LandingPage } from './pages/LandingPage'
-import { EligibilityCheckPage } from './pages/EligibilityCheckPage'
-import { EligibilityResultPage } from './pages/EligibilityResultPage'
-import { NotEligiblePage } from './pages/NotEligiblePage'
+import { QuotePage } from './pages/QuotePage'
+import { CheckPage } from './pages/CheckPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
@@ -80,10 +78,11 @@ export function App() {
     <CalculatorProvider>
       <Routes>
         {/* Public routes */}
-        <Route path="/" element={<LandingPage session={session} />} />
-        <Route path="/eligibility" element={<EligibilityCheckPage />} />
-        <Route path="/eligibility/result" element={<EligibilityResultPage />} />
-        <Route path="/eligibility/not-eligible" element={<NotEligiblePage />} />
+        <Route path="/" element={<QuotePage session={session} />} />
+        <Route path="/check" element={<CheckPage session={session} />} />
+        {/* The old checklist and its two result pages are now /check, inline. */}
+        <Route path="/eligibility" element={<Navigate to="/check" replace />} />
+        <Route path="/eligibility/*" element={<Navigate to="/check" replace />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         {/* Public on purpose: the password-recovery email lands here carrying

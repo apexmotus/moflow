@@ -9,9 +9,8 @@ type PublicNavProps = {
 }
 
 /**
- * Public screens' header (redesign spec §7.3): logo and one action. Kept
- * under its old name so LandingPage, EligibilityCheckPage and RegisterPage
- * don't change in phase 1.
+ * Public screens' header (redesign spec §7.3): logo and one action. A thin
+ * wrapper over the ui-kit PublicHeader, adding the signed-in shortcut.
  */
 export function PublicNav({ session }: PublicNavProps) {
   return (

@@ -256,3 +256,74 @@
 .ui-notifications__message { margin: 0; font-size: 14px; color: var(--muted); }
 .ui-notifications .ui-button { align-self: flex-start; padding-left: 0; }
 .ui-notifications__empty { margin: 0; color: var(--muted); }
+
+/* ---------- ChoiceChips ---------- */
+.ui-chips { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ui-chips legend { padding: 0; margin-bottom: 8px; }
+.ui-chips__grid { display: grid; gap: 8px; }
+.ui-chips--cols-2 .ui-chips__grid { grid-template-columns: repeat(2, 1fr); }
+.ui-chips--cols-3 .ui-chips__grid { grid-template-columns: repeat(3, 1fr); }
+.ui-chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: var(--tap-min); padding: 0 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-control);
+  background: var(--surface); color: var(--ink);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.ui-chip:hover { border-color: var(--brand-400); }
+.ui-chip.is-selected { background: var(--brand-100); color: var(--brand-800); border-color: var(--brand-800); font-weight: 700; }
+
+/* ---------- YesNo ---------- */
+.ui-yesno { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ui-yesno__option {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 48px; border: 1px solid var(--line-strong); border-radius: var(--radius-control);
+  background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer;
+}
+.ui-yesno__option:hover { border-color: var(--brand-400); }
+.ui-yesno__option.is-yes { background: var(--brand-800); color: var(--brand-on); border-color: var(--brand-800); }
+.ui-yesno__option.is-no { background: var(--status-pending-bg); color: var(--status-pending-fg); border-color: var(--status-pending-fg); }
+
+/* ---------- CheckboxCard ---------- */
+.ui-checkbox-card {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.ui-checkbox-card.is-checked { border-color: var(--brand-800); background: var(--brand-50); }
+.ui-checkbox-card.has-error { border-color: var(--status-rejected-fg); }
+.ui-checkbox-card:has(.ui-checkbox-card__input:focus-visible) { box-shadow: var(--focus-ring); }
+.ui-checkbox-card__label { display: flex; align-items: flex-start; gap: 12px; min-height: 24px; cursor: pointer; }
+.ui-checkbox-card__input { flex-shrink: 0; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--brand-800); cursor: pointer; }
+.ui-checkbox-card__input:focus-visible { box-shadow: none; }
+.ui-checkbox-card__text { display: flex; flex-direction: column; gap: 4px; }
+.ui-checkbox-card__title { font-size: 15px; font-weight: 600; }
+.ui-checkbox-card__description { font-size: 13px; color: var(--muted); }
+.ui-checkbox-card__action { padding-left: 34px; }
+
+/* ---------- QuoteCard ---------- */
+.ui-quote-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: var(--pad-card); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface);
+}
+.ui-quote-card p { margin: 0; }
+.ui-quote-card__value { font-size: var(--fs-subheading); font-weight: 800; color: var(--ink); }
+
+/* ---------- Question card (Screen 2) ---------- */
+.ui-question-card {
+  margin: 0; min-width: 0;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: var(--pad-card); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface);
+}
+.ui-question-card legend { display: contents; }
+.ui-question-card .ui-eyebrow { display: block; }
+.ui-question { display: block; margin-top: 4px; font-size: 17px; font-weight: 700; line-height: 1.35; color: var(--ink); }
+.ui-help { margin: 0; font-size: 14px; color: var(--muted); }
+
+/* ---------- Inline error with retry ---------- */
+.ui-inline-error {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: var(--pad-card); border-radius: var(--radius-card);
+  background: var(--status-rejected-bg); color: var(--status-rejected-fg); font-weight: 600;
+}
+.ui-inline-error p { margin: 0; }

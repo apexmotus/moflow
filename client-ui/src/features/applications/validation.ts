@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { EligibilityAnswers } from '../../contexts/CalculatorContext'
 import {
   GENDERS,
   INDUSTRIES,
@@ -157,6 +158,11 @@ export type WizardFormState = {
   step3: Step3Data | null
   step4: Step4Data | null
   step5: Step5Data
+  /**
+   * The /check answers, carried in draftState from sign-up. Not edited in the
+   * wizard; it's here so the whole-draftState autosave doesn't erase it.
+   */
+  eligibility?: EligibilityAnswers
 }
 
 // ----------------------------------------------------------------

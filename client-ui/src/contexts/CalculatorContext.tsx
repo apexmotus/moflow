@@ -5,15 +5,23 @@ import { createContext, useCallback, useContext, useState } from 'react'
 // limits happens in LoanCalculator.tsx, where the product data is actually
 // fetched (see useActiveLoanProduct() in packages/client-core/useLoanProduct.ts).
 
+/** Answers to the three yes/no questions on /check (redesign spec Screen 2). */
+export type EligibilityAnswers = { ownership?: boolean; compliance?: boolean; impact?: boolean }
+
 type CalculatorState = {
   amount: number
   term: number
   /** False once the user has actually touched the calculator (vs. still showing the initial placeholder). */
   hasInteracted: boolean
   setCalculator: (amount: number, term: number) => void
+  eligibility: EligibilityAnswers
+  setEligibility: (next: EligibilityAnswers) => void
+  /** Forget the quote and the answers, once the draft holds them. */
+  clearQuote: () => void
 }
 
 const SESSION_KEY = 'prdf_calc'
+const ELIGIBILITY_KEY = 'prdf_eligibility'
 const DEFAULT_AMOUNT = 0
 const DEFAULT_TERM = 6
 
@@ -31,11 +39,29 @@ function readSession(): { amount: number; term: number } | null {
   }
 }
 
+function readEligibility(): EligibilityAnswers {
+  try {
+    const raw = sessionStorage.getItem(ELIGIBILITY_KEY)
+    if (!raw) return {}
+    const parsed = JSON.parse(raw)
+    const out: EligibilityAnswers = {}
+    for (const key of ['ownership', 'compliance', 'impact'] as const) {
+      if (typeof parsed?.[key] === 'boolean') out[key] = parsed[key]
+    }
+    return out
+  } catch {
+    return {}
+  }
+}
+
 const CalculatorContext = createContext<CalculatorState>({
   amount: DEFAULT_AMOUNT,
   term: DEFAULT_TERM,
   hasInteracted: false,
-  setCalculator: () => {}
+  setCalculator: () => {},
+  eligibility: {},
+  setEligibility: () => {},
+  clearQuote: () => {}
 })
 
 export function CalculatorProvider({ children }: { children: React.ReactNode }) {
@@ -43,6 +69,7 @@ export function CalculatorProvider({ children }: { children: React.ReactNode }) 
   const [amount, setAmount] = useState(saved?.amount ?? DEFAULT_AMOUNT)
   const [term, setTerm] = useState(saved?.term ?? DEFAULT_TERM)
   const [hasInteracted, setHasInteracted] = useState(Boolean(saved))
+  const [eligibility, setEligibilityState] = useState<EligibilityAnswers>(readEligibility)
 
   const setCalculator = useCallback((newAmount: number, newTerm: number) => {
     setAmount(newAmount)
@@ -55,8 +82,30 @@ export function CalculatorProvider({ children }: { children: React.ReactNode }) 
     }
   }, [])
 
+  const setEligibility = useCallback((next: EligibilityAnswers) => {
+    setEligibilityState(next)
+    try {
+      sessionStorage.setItem(ELIGIBILITY_KEY, JSON.stringify(next))
+    } catch {
+      // sessionStorage unavailable — silently ignore
+    }
+  }, [])
+
+  const clearQuote = useCallback(() => {
+    setAmount(DEFAULT_AMOUNT)
+    setTerm(DEFAULT_TERM)
+    setHasInteracted(false)
+    setEligibilityState({})
+    try {
+      sessionStorage.removeItem(SESSION_KEY)
+      sessionStorage.removeItem(ELIGIBILITY_KEY)
+    } catch {
+      // sessionStorage unavailable — silently ignore
+    }
+  }, [])
+
   return (
-    <CalculatorContext value={{ amount, term, hasInteracted, setCalculator }}>
+    <CalculatorContext value={{ amount, term, hasInteracted, setCalculator, eligibility, setEligibility, clearQuote }}>
       {children}
     </CalculatorContext>
   )

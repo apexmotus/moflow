@@ -295,11 +295,27 @@ jobs:
       - name: Test pricing engine
         run: node packages/domain/test-pricing.mjs
 
+      # Phase model, client copy, SA public holidays and the 5-business-day
+      # clock (client portal redesign, phase 2). A wrong holiday or an
+      # off-by-one in the day count moves every applicant's due date.
+      - name: Test status copy
+        run: node packages/domain/test-status.mjs
+      - name: Test public holidays
+        run: node packages/domain/test-holidays.mjs
+      - name: Test SLA clock
+        run: node packages/domain/test-sla.mjs
+
       # The months -> days-financed conversion the client portal applies before
       # calling that engine. loan_products stores a term in months, the credit
       # model is priced in days; this is where the two meet.
       - name: Test client credit quote adapter
         run: node client-ui/scripts/test-credit-quote.mjs
+
+      # Public-flow rules (client portal redesign, phase 3): term chips from
+      # product limits, the amount range messages, the ?next= open-redirect
+      # guard on sign-in, and the pending-quote handover after sign-up.
+      - name: Test quote flow
+        run: node client-ui/scripts/test-quote.mjs
 
       - name: Install admin UI
         run: npm ci

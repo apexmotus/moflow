@@ -2,10 +2,16 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useCalculator } from '../contexts/CalculatorContext'
-import { formatRand } from '../lib/loanCalc'
-import { useActiveLoanProduct } from '../../../packages/client-core/useLoanProduct'
+import { allYes, groupDigits } from '../features/quote/quoteRules'
+import { createDraftFromQuote, POPIA_CONSENT_PROMPT, savePendingQuote } from '../lib/pendingQuote'
 import { activeTenant } from '../../../packages/tenant-config'
-import { FieldError, fieldErrorAttrs, focusFirstInvalidField, type FieldErrorMap } from '../components/shared/FieldError'
+import { focusFirstInvalidField, type FieldErrorMap } from '../components/shared/FieldError'
+import { Button, buttonClassName } from '../../../packages/ui-kit/components/Button'
+import { CheckboxCard } from '../../../packages/ui-kit/components/CheckboxCard'
+import { Icon } from '../../../packages/ui-kit/components/Icon'
+import { StatusPill } from '../../../packages/ui-kit/components/StatusPill'
+import { StickyFooter } from '../../../packages/ui-kit/components/StickyFooter'
+import { TextField } from '../../../packages/ui-kit/components/TextField'
 
 type RegisterField = 'firstName' | 'lastName' | 'phoneNumber' | 'email' | 'password'
 
@@ -67,39 +73,45 @@ function validateRegistration(values: Record<RegisterField, string>): FieldError
   return errors
 }
 
+/** Where "I already have an account" and the duplicate-email hint send people. */
+const SIGN_IN_NEXT = '/login?next=/apply'
+
+/**
+ * Screen 3 · Save your quote (`/register`). Account creation, framed as saving
+ * the quote: on success the draft already holds the amount, term and answers
+ * (plan phase 3 §4.6).
+ */
 export function RegisterPage() {
-  // Resolved at bootstrap from the hostname (see main.tsx). Called here
-  // rather than at module scope: imports are evaluated before main.tsx runs
-  // setActiveTenant(), so a module-level call would throw on first import.
-  const tenantConfig = activeTenant()
   const navigate = useNavigate()
-  const { amount, term, hasInteracted } = useCalculator()
-  const { data: product } = useActiveLoanProduct()
+  const selfCheck = activeTenant().features.eligibilitySelfCheck
+  const { amount, term, eligibility, clearQuote } = useCalculator()
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [consent, setConsent] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [errors, setErrors] = useState<FieldErrorMap>({})
   const [loading, setLoading] = useState(false)
+  const [checkEmail, setCheckEmail] = useState(false)
 
   // Clear a field's error as soon as the user edits it — leaving a stale
   // message under an input the user has already fixed reads as unresponsive.
-  function clearError(field: RegisterField) {
+  function clearError(field: RegisterField | 'consent') {
     setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
   }
 
-  const loanAmountRangeLabel = product
-    ? `Loans from ${formatRand(product.minAmount)} to ${formatRand(product.maxAmount)}`
-    : null
-  const repaymentTermLabel = product ? `Repayment terms up to ${product.maxTermMonths} months` : null
+  const qualifies = allYes(eligibility)
+  const hasQuote = amount > 0
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault()
     setError(null)
 
     const validationErrors = validateRegistration({ firstName, lastName, phoneNumber, email, password })
+    if (!consent) validationErrors.consent = 'Tick the box to agree, so we can assess your application.'
     if (Object.values(validationErrors).some(Boolean)) {
       setErrors(validationErrors)
       focusFirstInvalidField(validationErrors)
@@ -109,7 +121,7 @@ export function RegisterPage() {
     setErrors({})
     setLoading(true)
 
-    const { error: signUpError } = await supabase.auth.signUp({
+    const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -121,8 +133,8 @@ export function RegisterPage() {
         }
       }
     })
-    setLoading(false)
     if (signUpError) {
+      setLoading(false)
       const attributed = attributeSignUpError(signUpError.message)
       if (attributed) {
         const next = { [attributed.field]: attributed.message }
@@ -134,148 +146,169 @@ export function RegisterPage() {
       return
     }
 
-    navigate('/apply')
+    // No quote (a direct visit to /register): nothing to hand over.
+    const pending = hasQuote ? { amount, term, eligibility, consentAt: new Date().toISOString() } : null
+
+    if (!data.session) {
+      // Email confirmation is on: the draft is created on the first
+      // signed-in load instead (ApplyPage, via takePendingQuote).
+      if (pending) savePendingQuote(pending)
+      setLoading(false)
+      setCheckEmail(true)
+      return
+    }
+
+    if (pending) {
+      try {
+        await createDraftFromQuote(data.session.access_token, pending)
+        clearQuote()
+      } catch {
+        // The account exists either way. Hand the quote to ApplyPage, which
+        // retries on load, rather than leave the applicant on this form.
+        savePendingQuote(pending)
+      }
+    }
+    navigate('/apply') // '/apply/business' once phase 4's chapter routes land
+  }
+
+  if (checkEmail) {
+    return (
+      <div className="public-page">
+        <header className="flow-header">
+          <span />
+        </header>
+        <main id="main" className="public-page__main">
+          <div className="public-page__intro">
+            <h1>Check your email</h1>
+            <p className="public-page__sub">
+              We've sent a link to <strong>{email}</strong>. Open it to confirm your account, then sign in. Your quote is
+              saved on this device until you do.
+            </p>
+          </div>
+          <Button as="link" to={SIGN_IN_NEXT} variant="secondary">
+            Go to sign in
+          </Button>
+        </main>
+      </div>
+    )
   }
 
   return (
-    <div className="split-auth">
-      {/* Brand Panel */}
-      <div className="auth-brand-panel">
-        <Link to="/" className="brand-logo" aria-label={`${tenantConfig.displayName} home`}>
-          <img src={tenantConfig.logoPath} alt="" className="brand-logo__mark" />
-          <span>{tenantConfig.displayName}</span>
+    <div className="public-page">
+      <header className="flow-header">
+        <Link to={selfCheck ? '/check' : '/'} className="ui-icon-button" aria-label={selfCheck ? 'Back to the questions' : 'Back to your quote'}>
+          <Icon name="chevron-left" />
         </Link>
-        <div>
-          <h2>Start your business loan application today</h2>
-          <p>Join hundreds of South African businesses that have grown with PRDF funding.</p>
-        </div>
-        <ul className="auth-brand-bullets">
-          <li><span className="bullet-icon"><i className="fa-solid fa-check" aria-hidden="true" /></span> 100% online — no branch visits</li>
-          {loanAmountRangeLabel && (
-            <li><span className="bullet-icon"><i className="fa-solid fa-check" aria-hidden="true" /></span> {loanAmountRangeLabel}</li>
-          )}
-          {repaymentTermLabel && (
-            <li><span className="bullet-icon"><i className="fa-solid fa-check" aria-hidden="true" /></span> {repaymentTermLabel}</li>
-          )}
-          <li><span className="bullet-icon"><i className="fa-solid fa-check" aria-hidden="true" /></span> NCR-registered</li>
-        </ul>
-        {hasInteracted && (
-          <div className="auth-loan-preview">
-            <p>You're applying for</p>
-            <strong>{formatRand(amount)} over {term} month{term !== 1 ? 's' : ''}</strong>
-          </div>
-        )}
-      </div>
+        {qualifies && hasQuote ? (
+          <StatusPill tone="verified">
+            Likely to qualify · <span className="ui-money">R {groupDigits(amount)}</span>
+          </StatusPill>
+        ) : null}
+      </header>
 
-      {/* Form Panel */}
-      <div className="auth-form-panel">
-        <div>
-          <h1>Create your account</h1>
-          <p>It takes less than 2 minutes to get started.</p>
+      <main id="main" className="public-page__main">
+        <div className="public-page__intro">
+          <h1>Save your quote</h1>
+          <p className="public-page__sub">Create an account so your answers are kept. You'll see every update here, in the app.</p>
         </div>
-        <form onSubmit={onSubmit} className="stack-sm">
-          {/* `id` doubles as the error key and the aria-describedby anchor —
-              see packages/ui-kit/components/FieldError.tsx. `noValidate` is not
-              set, so the browser's own required/type checks still run first. */}
-          <div className="form-two-col">
-            <div className="field-block">
-              <label className="form-field" htmlFor="firstName">
-              First name
-              <input
-                id="firstName"
-                {...fieldErrorAttrs('firstName', errors.firstName)}
-                value={firstName}
-                onChange={(e) => { setFirstName(e.target.value); clearError('firstName') }}
-                required
-                autoComplete="given-name"
-                placeholder="Thabo"
-              />
-              </label>
-              <FieldError field="firstName" message={errors.firstName} />
-            </div>
-            <div className="field-block">
-              <label className="form-field" htmlFor="lastName">
-              Last name
-              <input
-                id="lastName"
-                {...fieldErrorAttrs('lastName', errors.lastName)}
-                value={lastName}
-                onChange={(e) => { setLastName(e.target.value); clearError('lastName') }}
-                required
-                autoComplete="family-name"
-                placeholder="Mponya"
-              />
-              </label>
-              <FieldError field="lastName" message={errors.lastName} />
-            </div>
-          </div>
-          <div className="field-block">
-            <label className="form-field" htmlFor="phoneNumber">
-            Phone number
-            <input
-              id="phoneNumber"
-              {...fieldErrorAttrs('phoneNumber', errors.phoneNumber)}
-              type="tel"
-              inputMode="tel"
-              value={phoneNumber}
-              onChange={(e) => { setPhoneNumber(e.target.value); clearError('phoneNumber') }}
+
+        {/* `field` doubles as the input id and the error key — see
+            packages/ui-kit/components/FieldError.tsx. */}
+        <form onSubmit={onSubmit} className="register-form" noValidate>
+          <div className="register-form__names">
+            <TextField
+              field="firstName"
+              label="First name"
+              value={firstName}
+              onChange={(e) => { setFirstName(e.target.value); clearError('firstName') }}
+              error={errors.firstName}
+              autoComplete="given-name"
               required
-              autoComplete="tel"
-              placeholder="+27 81 234 5678"
             />
-            </label>
-            <FieldError field="phoneNumber" message={errors.phoneNumber} />
-          </div>
-          <div className="field-block">
-            <label className="form-field" htmlFor="email">
-            Email address
-            <input
-              id="email"
-              {...fieldErrorAttrs('email', errors.email)}
-              type="email"
-              value={email}
-              onChange={(e) => { setEmail(e.target.value); clearError('email') }}
+            <TextField
+              field="lastName"
+              label="Last name"
+              value={lastName}
+              onChange={(e) => { setLastName(e.target.value); clearError('lastName') }}
+              error={errors.lastName}
+              autoComplete="family-name"
               required
-              autoComplete="email"
-              placeholder="you@business.co.za"
             />
-            </label>
-            <FieldError field="email" message={errors.email} />
           </div>
-          <div className="field-block">
-            <label className="form-field" htmlFor="password">
-            Password
-            <input
-              id="password"
-              {...fieldErrorAttrs('password', errors.password)}
-              type="password"
+          <TextField
+            field="phoneNumber"
+            label="Phone number"
+            type="tel"
+            inputMode="tel"
+            value={phoneNumber}
+            onChange={(e) => { setPhoneNumber(e.target.value); clearError('phoneNumber') }}
+            error={errors.phoneNumber}
+            autoComplete="tel"
+            required
+          />
+          <TextField
+            field="email"
+            label="Email address"
+            type="email"
+            value={email}
+            onChange={(e) => { setEmail(e.target.value); clearError('email') }}
+            error={errors.email}
+            helper={
+              errors.email?.includes('already exists') ? (
+                <Link to={SIGN_IN_NEXT}>Sign in instead</Link>
+              ) : undefined
+            }
+            autoComplete="email"
+            required
+          />
+          <div className="register-form__password">
+            <TextField
+              field="password"
+              label="Password"
+              type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => { setPassword(e.target.value); clearError('password') }}
-              required
+              error={errors.password}
+              helper="At least 8 characters."
               autoComplete="new-password"
-              placeholder="At least 8 characters and a random mix of letters, numbers, and symbols"
               minLength={8}
+              required
             />
-            </label>
-            <FieldError field="password" message={errors.password} />
+            <Button
+              variant="text"
+              className="register-form__show"
+              aria-pressed={showPassword}
+              aria-controls="password"
+              onClick={() => setShowPassword((v) => !v)}
+            >
+              {showPassword ? 'Hide' : 'Show'}
+            </Button>
           </div>
-          <button
-            className={`btn btn-primary${loading ? ' btn-loading' : ''}`}
-            type="submit"
-            disabled={loading}
-            style={{ marginTop: '0.5rem' }}
+
+          <CheckboxCard
+            field="consent"
+            checked={consent}
+            onChange={(v) => { setConsent(v); clearError('consent') }}
+            title={POPIA_CONSENT_PROMPT}
+            error={errors.consent}
+            required
+          />
+
+          {error ? <p className="ui-field__error" role="alert"><Icon name="alert" /> {error}</p> : null}
+
+          <StickyFooter
+            note={
+              <Link to={SIGN_IN_NEXT} className={buttonClassName({ variant: 'text' })}>
+                I already have an account
+              </Link>
+            }
           >
-            {loading ? '' : 'Create Account & Apply'}
-          </button>
+            <Button type="submit" size="lg" fullWidth loading={loading}>
+              Create account &amp; start
+            </Button>
+          </StickyFooter>
         </form>
-        {error ? <p className="text-error" role="alert">{error}</p> : null}
-        <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>
-          Already registered?{' '}
-          <Link to="/login" style={{ fontWeight: 600 }}>
-            Sign in
-          </Link>
-        </p>
-      </div>
+      </main>
     </div>
   )
 }
