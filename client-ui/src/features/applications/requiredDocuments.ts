@@ -61,7 +61,7 @@ export function incompleteDocTypes(requiredTypes: string[], docs: ApplicationDoc
  * before the upload starts, so the applicant gets a message that names the file
  * rather than a storage rejection.
  */
-export function checkFile(file: { name: string; size: number; type?: string }): string | null {
+export function checkFile(file: { name: string; size: number; type?: string }, fileType?: string): string | null {
   const name = file.name
   const dot = name.lastIndexOf('.')
   const ext = dot === -1 ? '' : name.slice(dot).toLowerCase()
@@ -69,6 +69,10 @@ export function checkFile(file: { name: string; size: number; type?: string }): 
   // Some browsers report no MIME type for .doc; only an explicit wrong one counts.
   const mimeOk = !file.type || (ALLOWED_DOCUMENT_MIME_TYPES as readonly string[]).includes(file.type)
   if (!extOk || !mimeOk) return `${name} isn't a PDF or Word document.`
+  // A document request can ask for one type ('pdf'); 'any' means the full list.
+  if (fileType && fileType !== 'any' && ext !== `.${fileType.toLowerCase()}`) {
+    return `${name} isn't a ${fileType.toUpperCase()} file. This request needs a ${fileType.toUpperCase()}.`
+  }
   if (file.size > DOCUMENT_MAX_SIZE_BYTES) {
     const mb = (file.size / (1024 * 1024)).toFixed(1)
     return `${name} is ${mb} MB. The limit is ${DOCUMENT_MAX_SIZE_LABEL}.`

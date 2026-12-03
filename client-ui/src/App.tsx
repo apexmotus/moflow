@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query'
 import { AppShell } from './app/AppShell'
 import { RequireAuth } from './components/RequireAuth'
 import { RequireRole } from './components/RequireRole'
-import { RequireClientProgress } from './components/RequireClientProgress'
 import { CardSkeleton } from './components/shared/Skeletons'
 import { CalculatorProvider } from './contexts/CalculatorContext'
 import { QuotePage } from './pages/QuotePage'
@@ -19,8 +18,6 @@ import { BusinessChapter } from './pages/apply/BusinessChapter'
 import { MoneyChapter } from './pages/apply/MoneyChapter'
 import { DocumentsChapter } from './pages/apply/DocumentsChapter'
 import { ReviewPage } from './pages/apply/ReviewPage'
-import { ApplicationsPage } from './pages/ApplicationsPage'
-import { StatusPage } from './pages/StatusPage'
 import { DocumentsPage } from './pages/DocumentsPage'
 import { LoansPage } from './pages/LoansPage'
 import { LoanDetailsPage } from './pages/LoanDetailsPage'
@@ -106,16 +103,13 @@ export function App() {
               }
             >
               <Route element={<AppShell session={session as Session} me={meQuery.data!} />}>
-                <Route element={<RequireClientProgress session={session as Session} />}>
-                  <Route path="/home" element={<HomePage session={session as Session} me={meQuery.data!} />} />
-                  <Route path="/status" element={<StatusPage session={session as Session} me={meQuery.data!} />} />
-                  {/* Guarded like /home and /status: a client with no
-                      applications at all has nothing to list, so they go
-                      straight into the wizard rather than to an empty table. */}
-                  <Route path="/applications" element={<ApplicationsPage session={session as Session} me={meQuery.data!} />} />
-                  {/* Now the read-only Review screen (phase 4). */}
-                  <Route path="/applications/:id" element={<ApplicationIdRedirect />} />
-                </Route>
+                {/* The hub replaced /status and /applications (phase 5). A
+                    client with no applications sees its empty state. */}
+                <Route path="/home" element={<HomePage session={session as Session} me={meQuery.data!} />} />
+                <Route path="/status" element={<Navigate to="/home" replace />} />
+                <Route path="/applications" element={<Navigate to="/home" replace />} />
+                {/* Now the read-only Review screen (phase 4). */}
+                <Route path="/applications/:id" element={<ApplicationIdRedirect />} />
                 {/* The application chapters share one draft through ApplyLayout. */}
                 <Route path="/apply" element={<ApplyLayout session={session as Session} me={meQuery.data!} />}>
                   <Route index element={<FirstIncompleteRedirect />} />

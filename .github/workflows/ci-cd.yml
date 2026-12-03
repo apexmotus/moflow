@@ -320,6 +320,9 @@ jobs:
       - name: Test application chapters
         run: node client-ui/scripts/test-chapters.mjs
 
+      - name: Test funding hub
+        run: node client-ui/scripts/test-hub.mjs
+
       - name: Install admin UI
         run: npm ci
         working-directory: admin-ui

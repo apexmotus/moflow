@@ -17,8 +17,11 @@ type UploadSheetProps = {
   /** Files already on the draft for this type, with remove and view. */
   files: ApplicationDocument[]
   onUpload: (file: File) => void
-  onRemove: (doc: ApplicationDocument) => void
+  /** Only while Draft: a submitted application's files can't be removed. */
+  onRemove?: (doc: ApplicationDocument) => void
   onView: (doc: ApplicationDocument) => void
+  /** A request's file type ('pdf'), or 'any'. */
+  fileType?: string
 }
 
 /**
@@ -26,7 +29,8 @@ type UploadSheetProps = {
  * before upload, so a refusal names the file; valid ones upload even when
  * others in the same pick are refused.
  */
-export function UploadSheet({ open, onClose, label, hint, multiple, files, onUpload, onRemove, onView }: UploadSheetProps) {
+export function UploadSheet({ open, onClose, label, hint, multiple, files, onUpload, onRemove, onView, fileType }: UploadSheetProps) {
+  const only = fileType && fileType !== 'any' ? fileType : null
   const inputRef = useRef<HTMLInputElement>(null)
   const desktop = useMediaQuery('(min-width: 768px)')
   const [problems, setProblems] = useState<string[]>([])
@@ -42,7 +46,7 @@ export function UploadSheet({ open, onClose, label, hint, multiple, files, onUpl
     if (!picked.length) return
     const refused: string[] = []
     for (const file of multiple ? picked : picked.slice(0, 1)) {
-      const problem = checkFile(file)
+      const problem = checkFile(file, fileType)
       if (problem) refused.push(problem)
       else onUpload(file)
     }
@@ -72,9 +76,11 @@ export function UploadSheet({ open, onClose, label, hint, multiple, files, onUpl
                 <Button variant="text" onClick={() => onView(doc)}>
                   View
                 </Button>
-                <Button variant="danger-text" onClick={() => onRemove(doc)}>
-                  Remove<span className="ui-visually-hidden"> {docFileName(doc.storagePath)}</span>
-                </Button>
+                {onRemove ? (
+                  <Button variant="danger-text" onClick={() => onRemove(doc)}>
+                    Remove<span className="ui-visually-hidden"> {docFileName(doc.storagePath)}</span>
+                  </Button>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -84,7 +90,7 @@ export function UploadSheet({ open, onClose, label, hint, multiple, files, onUpl
           ref={inputRef}
           type="file"
           hidden
-          accept={DOCUMENT_ACCEPT_ATTRIBUTE}
+          accept={only ? `.${only}` : DOCUMENT_ACCEPT_ATTRIBUTE}
           multiple={multiple}
           onChange={(e) => {
             take(e.target.files)
@@ -112,7 +118,9 @@ export function UploadSheet({ open, onClose, label, hint, multiple, files, onUpl
             Choose {multiple ? 'files' : 'a file'}
           </Button>
         )}
-        <p className="upload-sheet__rule">PDF or Word document, up to {DOCUMENT_MAX_SIZE_LABEL}</p>
+        <p className="upload-sheet__rule">
+          {only ? `${only.toUpperCase()} only` : 'PDF or Word document'}, up to {DOCUMENT_MAX_SIZE_LABEL}
+        </p>
 
         {problems.length ? (
           <ul className="upload-sheet__problems" role="alert">

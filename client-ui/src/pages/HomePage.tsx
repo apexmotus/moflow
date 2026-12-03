@@ -1,208 +1,205 @@
+import { useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
-import { EmptyState } from '../components/shared/EmptyState'
-import { ListSkeleton } from '../components/shared/Skeletons'
-import { StatusBadge } from '../components/shared/StatusBadge'
-import { KPIStatCard } from '../components/shared/KPIStatCard'
-import type { ApplicationSummary, MeResponse } from '../lib/api'
-import { formatDateTime } from '../lib/format'
-import { createApplicationsUseCases } from '../logic/usecases/applications'
-import { buildLoanName } from '../../../packages/domain/loanName'
+import { useQueryClient } from '@tanstack/react-query'
+import type { MeResponse } from '../lib/api'
+import { useToast } from '../components/shared/ToastProvider'
+import { AccountButton, ClientBell, notificationsEnabled } from '../app/layout/HeaderActions'
+import { useNotifications } from '../../../packages/client-core/useNotifications'
+import { Button } from '../../../packages/ui-kit/components/Button'
+import { CardSkeleton } from '../../../packages/ui-kit/components/Skeletons'
+import { Logo } from '../../../packages/ui-kit/components/Logo'
+import { useMediaQuery } from '../../../packages/ui-kit/hooks/useMediaQuery'
+import { UploadSheet } from '../features/applications/UploadSheet'
+import { AppSwitcher } from '../features/hub/AppSwitcher'
+import { CardError } from '../features/hub/CardState'
+import { LatestActivity } from '../features/hub/LatestActivity'
+import { LoanSummaryCard } from '../features/hub/LoanSummaryCard'
+import { NeedsCard } from '../features/hub/NeedsCard'
+import { OutcomeCard } from '../features/hub/OutcomeCard'
+import { ProgressCard } from '../features/hub/ProgressCard'
+import { QuoteSummary } from '../features/hub/QuoteSummary'
+import { ReplySheet } from '../features/hub/ReplySheet'
+import { buildHub, type NeedItem } from '../features/hub/hubModel'
+import { useAppUploads } from '../features/hub/useAppUploads'
+import { useHubData } from '../features/hub/useHubData'
 
 type HomePageProps = {
   session: Session
   me: MeResponse
 }
 
-function getGreeting(): string {
-  const hour = new Date().getHours()
-  if (hour < 12) return 'Good morning'
-  if (hour < 17) return 'Good afternoon'
-  return 'Good evening'
-}
+type Replace = Extract<NeedItem, { action: 'replace' }>
+type Reply = Extract<NeedItem, { action: 'reply' }>
 
-function getNextAction(app: ApplicationSummary): { label: string; to: string } | null {
-  switch (app.status) {
-    case 'Draft':
-      return { label: 'Resume your draft', to: `/apply?draft=${app.id}` }
-    case 'InfoRequested':
-      return { label: 'Upload requested documents', to: '/documents' }
-    case 'Approved':
-      return { label: 'View approval details', to: '/status' }
-    default:
-      return null
-  }
-}
-
+/** Screen 8 · My funding: where the application is, and what we need. */
 export function HomePage({ session, me }: HomePageProps) {
-  const navigate = useNavigate()
-  const accessToken = session.access_token
-  const applicationsUseCases = useMemo(() => createApplicationsUseCases(accessToken), [accessToken])
+  const toast = useToast()
+  const queryClient = useQueryClient()
+  const data = useHubData(session)
+  const { selected } = data
+  const id = selected?.id
+  const uploads = useAppUploads(session, id)
+  const [replacing, setReplacing] = useState<Replace | null>(null)
+  const [replying, setReplying] = useState<Reply | null>(null)
+  // Replies sent this visit, until the status moves (README B6).
+  const [sent, setSent] = useState<{ appId: string; status: string; answers: string[] } | null>(null)
 
-  const appsQuery = useQuery({
-    queryKey: ['home-applications', session.user.id],
-    queryFn: () => applicationsUseCases.listApplications()
+  // A new notification about this application means something changed.
+  const { notifications } = useNotifications(session.access_token, session.user.id, { enabled: notificationsEnabled() })
+  const seen = useRef<Set<string> | null>(null)
+  useEffect(() => {
+    const ids = new Set(notifications.map((n) => n.id))
+    const fresh = seen.current ? notifications.filter((n) => !seen.current!.has(n.id)) : []
+    seen.current = ids
+    if (!id || !fresh.some((n) => n.payload?.includes(id))) return
+    for (const key of ['app', 'app-history', 'app-requests', 'app-tasks', 'draft-documents']) {
+      void queryClient.invalidateQueries({ queryKey: [key, id] })
+    }
+    void queryClient.invalidateQueries({ queryKey: ['home-applications'] })
+  }, [notifications, id, queryClient])
+
+  // The hub header is phone-only; from 768px the sidebar has the bell.
+  const desktop = useMediaQuery('(min-width: 768px)')
+  const firstName = me.fullName?.trim().split(/\s+/)[0] ?? ''
+  const hub = buildHub({
+    app: selected,
+    detail: data.detail.data,
+    history: data.history.data,
+    requests: data.requests.data,
+    tasks: data.tasks.data,
+    docs: data.docs.data,
+    required: data.reqs.data,
+    product: data.product.data,
+    userId: session.user.id,
+    now: new Date(),
   })
+  const sentAnswers = sent && selected && sent.appId === selected.id && sent.status === selected.status ? sent.answers : []
 
-  const applications = appsQuery.data ?? []
-  const displayName = me.fullName?.trim() || 'there'
-
-  const activeApp = applications.find(
-    (a) => !['Closed', 'Rejected', 'Withdrawn'].includes(a.status)
+  const header = desktop ? null : (
+    <header className="hub-header">
+      <Logo />
+      <div className="hub-header__actions">
+        <ClientBell session={session} />
+        <AccountButton session={session} me={me} />
+      </div>
+    </header>
   )
 
-  const submitted = applications.filter((a) => a.status !== 'Draft').length
-  const activeLoans = applications.filter((a) => ['Disbursed', 'InRepayment'].includes(a.status)).length
-  const outstanding = applications
-    .filter((a) => a.status === 'InRepayment')
-    .reduce((sum, a) => sum + (a.requestedAmount ?? 0), 0)
-
-  return (
-    <section className="client-page">
-      <div>
-        <p className="dashboard-greeting">
-          {getGreeting()},{' '}
-          <span>{displayName}</span>
-        </p>
-        <p className="dashboard-sub">Here is an overview of your business funding journey.</p>
+  if (data.apps.isLoading) {
+    return (
+      <div className="hub">
+        {header}
+        <CardSkeleton />
       </div>
-
-      {appsQuery.isError ? (
-        <EmptyState
-          title="Could not load dashboard"
-          message="Your application summary could not be loaded. Retry when your connection is stable."
-          ctaLabel="Retry"
-          onCtaClick={() => appsQuery.refetch()}
-        />
-      ) : null}
-
-      {!appsQuery.isError && appsQuery.isLoading ? <ListSkeleton rows={3} /> : null}
-
-      {!appsQuery.isError && !appsQuery.isLoading && activeApp ? (
-        <ActiveApplicationCard app={activeApp} onNavigate={navigate} />
-      ) : null}
-
-      {!appsQuery.isError && !appsQuery.isLoading && !activeApp ? (
-        <div className="active-loan-card" style={{ borderLeftColor: 'var(--muted)' }}>
-          <div className="active-loan-card-header">
-            <div>
-              <h2>No active applications</h2>
-              <p>Ready to grow your business? Start a new loan application today.</p>
-            </div>
-          </div>
-          <div className="active-loan-cta">
-            <button className="btn btn-primary" type="button" onClick={() => navigate('/apply')}>
-              Apply for Funding
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      <div className="dashboard-kpi-row">
-        <KPIStatCard label="Applications submitted" value={submitted} />
-        <KPIStatCard label="Active loans" value={activeLoans} />
-        <KPIStatCard
-          label="Amount outstanding"
-          value={outstanding > 0 ? `R ${outstanding.toLocaleString('en-ZA')}` : '-'}
-        />
+    )
+  }
+  if (data.apps.isError) {
+    return (
+      <div className="hub">
+        {header}
+        <CardError message="We couldn't load your applications." onRetry={() => void data.apps.refetch()} />
       </div>
-
-      {!appsQuery.isError && !appsQuery.isLoading && applications.length > 0 ? (
-        <RecentActivity applications={applications.slice(0, 5)} />
-      ) : null}
-
-      {!appsQuery.isError && !appsQuery.isLoading && applications.length === 0 ? (
-        <EmptyState
-          title="No applications yet"
-          message="Start your first application to see updates here."
-          ctaLabel="Apply for Funding"
-          ctaHref="/apply"
-        />
-      ) : null}
-    </section>
-  )
-}
-
-function ActiveApplicationCard({
-  app,
-  onNavigate,
-}: {
-  app: ApplicationSummary
-  onNavigate: (to: string) => void
-}) {
-  const nextAction = getNextAction(app)
-
-  const statusMessages: Partial<Record<string, string>> = {
-    Draft: 'Your application is saved as a draft. Complete it to submit for review.',
-    Submitted: 'Your application has been submitted and is waiting to be assigned.',
-    UnderReview: "Our team is currently reviewing your application. We will be in touch soon.",
-    InfoRequested: 'We need additional information from you. Please upload the requested documents.',
-    Approved: 'Your loan application has been approved.',
-    Disbursed: 'Your loan has been disbursed to your business account.',
-    InRepayment: 'Your loan is active and in repayment.',
-    Closed: 'This loan has been closed.',
+    )
   }
 
+  let main: React.ReactNode
+  if (!selected) {
+    main = (
+      <section className="hub-card hub-empty">
+        <h2 className="hub-card__title">No applications yet</h2>
+        <p>Get an estimate in seconds.</p>
+        <Button as="link" to="/" size="lg">
+          Get a quote
+        </Button>
+      </section>
+    )
+  } else if (hub.variant === 'rejected') {
+    main = <OutcomeCard reason={hub.rejectionReason} />
+  } else if (hub.variant === 'loan' && data.detail.data?.loanId) {
+    main = <LoanSummaryCard loanId={data.detail.data.loanId} loan={data.loan} />
+  } else {
+    main = <ProgressCard app={selected} hub={hub} historyFailed={data.history.isError} onRetryHistory={() => void data.history.refetch()} />
+  }
+
+  const needsFailed = data.requests.isError || data.tasks.isError || data.docs.isError
+  const needs = needsFailed ? (
+    <CardError
+      message="We couldn't check what we need from you."
+      onRetry={() => {
+        void data.requests.refetch()
+        void data.tasks.refetch()
+        void data.docs.refetch()
+      }}
+    />
+  ) : (
+    <NeedsCard
+      needs={hub.needs}
+      draft={hub.variant === 'draft'}
+      sent={sentAnswers}
+      uploading={new Set(uploads.uploads.filter((u) => !u.error).map((u) => u.docType))}
+      onReplace={setReplacing}
+      onReply={setReplying}
+    />
+  )
+
+  const showQuote = selected && hub.variant !== 'loan' && hub.variant !== 'rejected'
+
   return (
-    <div className="active-loan-card">
-      <div className="active-loan-card-header">
-        <div>
-          <p className="section-eyebrow">Active Application</p>
-          <h2>{buildLoanName({ businessName: app.businessName, applicantFullName: app.applicantFullName, date: app.createdAt })}</h2>
-          <p>{statusMessages[app.status] ?? 'Application in progress.'}</p>
+    <div className="hub">
+      {header}
+      <div className="hub__grid">
+        <div className="hub__main">
+          <div className="hub__intro">
+            <p className="hub__hello">{firstName ? `Hi ${firstName}` : 'Hi'}</p>
+            <h1>{hub.heading}</h1>
+          </div>
+          <AppSwitcher apps={data.sorted} selectedId={id} onSelect={data.select} />
+          {main}
+          {needs}
         </div>
-        <StatusBadge status={app.status} />
+        <aside className="hub__side" aria-label="Details">
+          {showQuote ? <QuoteSummary amount={selected.requestedAmount} term={selected.termMonths} pricing={data.pricing.data} /> : null}
+          <LatestActivity rows={hub.latest} />
+        </aside>
       </div>
-      {nextAction ? (
-        <div className="active-loan-cta">
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => onNavigate(nextAction.to)}
-          >
-            {nextAction.label}
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => onNavigate('/status')}
-          >
-            View all applications
-          </button>
-        </div>
+
+      {replacing ? (
+        <UploadSheet
+          open
+          onClose={() => setReplacing(null)}
+          label={replacing.title}
+          hint={replacing.note ?? undefined}
+          multiple={false}
+          fileType={replacing.kind === 'request' ? replacing.fileType : undefined}
+          files={(data.docs.data ?? []).filter((d) => d.docType === replacing.docType)}
+          onView={(doc) => void data.viewDoc(doc.applicationId, doc.id).then((url) => window.open(url, '_blank', 'noopener'))}
+          onUpload={(file) =>
+            void uploads.upload(replacing.docType, file, {
+              requestId: replacing.kind === 'request' ? replacing.requestId : undefined,
+              label: replacing.title,
+            })
+          }
+        />
+      ) : null}
+
+      {replying && selected ? (
+        <ReplySheet
+          question={replying.note}
+          onClose={() => setReplying(null)}
+          onSend={async (answer) => {
+            await data.completeTask(replying.taskId, answer)
+            setReplying(null)
+            toast.push("Sent. We'll update you here.", 'success')
+            setSent((prev) => ({
+              appId: selected.id,
+              status: selected.status,
+              answers: [...(prev && prev.appId === selected.id && prev.status === selected.status ? prev.answers : []), answer],
+            }))
+            void queryClient.invalidateQueries({ queryKey: ['app-tasks', selected.id] })
+            void queryClient.invalidateQueries({ queryKey: ['app', selected.id] })
+          }}
+        />
       ) : null}
     </div>
-  )
-}
-
-function RecentActivity({ applications }: { applications: ApplicationSummary[] }) {
-  return (
-    <section className="card recent-activity-card">
-      <h2>Recent Activity</h2>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Application</th>
-              <th>Updated</th>
-              <th>Amount</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {applications.map((app) => (
-              <tr key={app.id}>
-                <td>{buildLoanName({ businessName: app.businessName, applicantFullName: app.applicantFullName, date: app.createdAt })}</td>
-                <td>{formatDateTime(app.submittedAt ?? app.createdAt)}</td>
-                <td>{app.requestedAmount ? `R ${app.requestedAmount.toLocaleString('en-ZA')}` : '-'}</td>
-                <td><StatusBadge status={app.status} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
   )
 }

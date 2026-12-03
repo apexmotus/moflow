@@ -280,7 +280,8 @@ export type NotificationItem = {
   createdAt: string
   sentAt: string | null
   readAt: string | null
-  payloadJson: string | null
+  /** The notification's data as JSON text (`payload::text` in the API). */
+  payload: string | null
 }
 
 export type ArrearsItem = {
