@@ -89,6 +89,9 @@ export function applyTenantTheme(t: TenantConfig, doc: Document = document): voi
       '--pad-control': d.padControl,
       '--pad-card': d.padCard,
       '--pad-section': d.padSection,
+      // Its two halves, so a full-bleed header can cancel the page padding.
+      '--pad-section-y': d.padSection.trim().split(/\s+/)[0],
+      '--pad-section-x': d.padSection.trim().split(/\s+/)[1] ?? d.padSection.trim().split(/\s+/)[0],
     }
   }
 
