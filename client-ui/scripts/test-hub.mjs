@@ -4,7 +4,8 @@
  *   node client-ui/scripts/test-hub.mjs
  *
  * Covers hubModel (variant, needs, the 5-day line, activity labels) and
- * notificationCopy (payload wording, phase collapsing). The rules that matter
+ * notificationCopy (payload wording, phase collapsing), and loanModel (loan
+ * and instalment pills, next payment). The rules that matter
  * most: a staff task never reaches the client, and no internal status name is
  * ever shown. Same esbuild harness as test-chapters.mjs.
  */
@@ -38,7 +39,8 @@ const result = await build({
     contents: `
       export * from './src/features/hub/hubModel';
       export * from './src/features/notifications/notificationCopy';
-      export { checkFile } from './src/features/applications/requiredDocuments';
+      export { checkFile, docFileName } from './src/features/applications/requiredDocuments';
+      export * from './src/features/loans/loanModel';
       export { SLA_LINE_COPY } from '../packages/domain/status';
     `,
     resolveDir: path.join(here, '..'),
@@ -55,7 +57,7 @@ const result = await build({
 
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', result.outputFiles[0].text)(mod, mod.exports, require);
-const { buildHub, pickDefault, appLabel, activityRows, describeNotification, collapseNotifications, checkFile, SLA_LINE_COPY } = mod.exports;
+const { buildHub, pickDefault, appLabel, activityRows, describeNotification, collapseNotifications, checkFile, docFileName, loanPill, instalmentPill, nextPayment, SLA_LINE_COPY } = mod.exports;
 
 const STATUSES = ['Draft', 'Submitted', 'Screening', 'DueDiligence', 'Evaluation', 'InfoRequested', 'Approved', 'BoardApproved', 'Contracting', 'Disbursed', 'InRepayment', 'Closed', 'Rejected'];
 // Wednesday 2 December 2026, 10:00 SAST.
@@ -166,6 +168,21 @@ console.log('--- request file type ---');
 eq('a pdf request refuses a .docx', checkFile({ name: 'a.docx', size: 10, type: '' }, 'pdf'), "a.docx isn't a PDF file. This request needs a PDF.");
 eq('a pdf request takes a .pdf', checkFile({ name: 'a.PDF', size: 10, type: 'application/pdf' }, 'pdf'), null);
 eq("'any' takes Word", checkFile({ name: 'a.docx', size: 10, type: '' }, 'any'), null);
+
+console.log('');
+console.log('--- loans ---');
+const LOAN_NOW = new Date(2026, 11, 3, 10, 0, 0);
+const inst = (no, dueDate, status, dueTotal = 1000, paidAmount = 0) => ({ id: 'i' + no, installmentNo: no, dueDate, duePrincipal: 0, dueInterest: 0, dueTotal, paidAmount, status, paidAt: null });
+eq('active loan reads Active', loanPill('InRepayment', [inst(1, '2026-12-10', 'Pending')], LOAN_NOW), { tone: 'verified', label: 'Active' });
+eq('being paid out', loanPill('PendingDisbursement', [], LOAN_NOW), { tone: 'missing', label: 'Being paid out' });
+eq('repaid', loanPill('Closed', [inst(1, '2026-01-01', 'Pending')], LOAN_NOW), { tone: 'verified', label: 'Repaid' });
+eq('an unpaid past instalment is overdue', loanPill('InRepayment', [inst(1, '2026-12-02', 'Pending')], LOAN_NOW), { tone: 'rejected', label: 'Payment overdue' });
+eq('due today is not overdue yet', instalmentPill(inst(1, '2026-12-03', 'Pending'), LOAN_NOW), { tone: 'missing', label: 'Pending' });
+eq('paid instalment', instalmentPill(inst(1, '2026-01-01', 'Paid'), LOAN_NOW), { tone: 'verified', label: 'Paid' });
+eq('overdue instalment', instalmentPill(inst(1, '2026-11-30T00:00:00Z', 'Pending'), LOAN_NOW), { tone: 'rejected', label: 'Overdue' });
+eq('next payment is the first unpaid, net of part-payment', nextPayment([inst(2, '2027-01-10', 'Pending'), inst(1, '2026-12-10', 'Pending', 1000, 400), inst(0, '2026-11-10', 'Paid')]), { amount: 600, dueDate: '2026-12-10' });
+eq('nothing due once all paid', nextPayment([inst(1, '2026-12-10', 'Paid')]), null);
+eq('file name loses the storage prefix', docFileName('app/123/0f8fad5b-d9cb-469f-a165-70867728950e-Bank statement.pdf'), 'Bank statement.pdf');
 
 console.log('');
 console.log(`${passed} passed, ${failed} failed`);

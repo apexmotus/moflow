@@ -323,6 +323,9 @@ jobs:
       - name: Test funding hub
         run: node client-ui/scripts/test-hub.mjs
 
+      - name: Check client CSS has no unused classes
+        run: node client-ui/scripts/find-unused-css.mjs --check
+
       - name: Install admin UI
         run: npm ci
         working-directory: admin-ui

@@ -13,8 +13,27 @@ import {
  * (client portal plan, phase 4 §4.6). Pure, for test-chapters.mjs.
  */
 
+/** One in-flight (or just-failed) upload, driven by XHR progress. */
+export type ActiveUpload = {
+  id: string
+  docType: string
+  fileName: string
+  /** Bytes, for the "of 2.4 MB" caption. */
+  size: number
+  /** 0..1. uploadToSignedUrl holds it at 0.99 until the PUT response lands. */
+  progress: number
+  /** Set once the request fails; the row stays so the message is readable. */
+  error?: string
+}
+
 /** The upload fields docState reads. ActiveUpload satisfies it. */
 export type UploadLike = { docType: string; error?: string }
+
+/** Strip the "<uuid>-" prefix storage adds, to show the original filename. */
+export function docFileName(storagePath: string): string {
+  const last = storagePath.split('/').pop() ?? storagePath
+  return last.replace(/^[0-9a-fA-F-]{36}-/, '')
+}
 
 /** Only rows needed before submit; later-status rows are the hub's (phase 5). */
 export function requiredForSubmission(reqs: DocumentRequirement[]): DocumentRequirement[] {

@@ -120,6 +120,19 @@ for (const t of TENANTS) {
 }
 
 console.log('');
+console.log('--- status pill contrast ---');
+// Pills are 13px bold: normal-size text, so 4.5:1 (spec §10). A semantic
+// token ('surface-1') has no fixed colour here, so only hex pairs are checked.
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+for (const t of TENANTS) {
+  for (const [status, token] of Object.entries(t.color.status)) {
+    if (!HEX.test(token.fg) || !HEX.test(token.bg)) continue;
+    const ratio = contrastRatio(token.fg, token.bg);
+    check(`${t.id} ${status} pill is at least 4.5:1`, ratio >= 4.5, ratio.toFixed(2));
+  }
+}
+
+console.log('');
 console.log('--- registry ---');
 check("resolveTenantById('moflow') returns moflow", resolveTenantById('moflow')?.id === 'moflow');
 check('no two tenants share a domain', (() => { try { assertNoDomainCollisions(); return true; } catch { return false; } })());

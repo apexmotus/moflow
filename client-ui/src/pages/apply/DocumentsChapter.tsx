@@ -2,10 +2,9 @@ import { useState } from 'react'
 import { getShortDocumentLabel } from '../../../../packages/domain/documents'
 import { Button } from '../../../../packages/ui-kit/components/Button'
 import { DocumentRow } from '../../../../packages/ui-kit/components/DocumentRow'
-import { docFileName } from '../../components/shared/ApplicationReview'
 import { useDraft } from '../../features/applications/ApplyLayout'
 import { UploadSheet } from '../../features/applications/UploadSheet'
-import { docState, isDocComplete } from '../../features/applications/requiredDocuments'
+import { docFileName, docState, isDocComplete } from '../../features/applications/requiredDocuments'
 import { ApplyFrame, useApplyNav } from './ApplyFrame'
 
 /** Screen 6 · Chapter 3: one row per required document. */

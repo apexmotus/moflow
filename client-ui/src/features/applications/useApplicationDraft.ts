@@ -6,7 +6,6 @@ import type { ApplicationDetails, ApplicationDocument, CreateApplicationInput, F
 import { ApiError } from '../../lib/api'
 import { useCalculator } from '../../contexts/CalculatorContext'
 import { useToast } from '../../components/shared/ToastProvider'
-import type { ActiveUpload } from '../../components/shared/UploadProgressRow'
 import {
   useActiveLoanProduct,
   useDocumentRequirements,
@@ -22,7 +21,7 @@ import type { ConsentPayload } from '../consent/consentItems'
 import type { DocSlot } from './reviewModel'
 import type { Step1Data, Step2Data, Step3Data, WizardFormState } from './validation'
 import { applyField, type AllFields, type FieldKey } from './chapters'
-import { incompleteDocTypes, requiredForSubmission, sortByDocumentOrder } from './requiredDocuments'
+import { incompleteDocTypes, requiredForSubmission, sortByDocumentOrder, type ActiveUpload } from './requiredDocuments'
 
 /**
  * The application draft: hydration, autosave, documents and submit.
