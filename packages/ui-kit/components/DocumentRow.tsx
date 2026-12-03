@@ -66,6 +66,10 @@ export function DocumentRow({ label, shortLabel, state, subline, note, noteTone 
           </span>
         ) : null}
         {note ? <p className={`ui-doc-row__note ui-doc-row__note--${noteTone}`}>{note}</p> : null}
+        {/* The bar isn't announced; this says when an upload starts and lands (spec §10). */}
+        <span className="ui-visually-hidden" aria-live="polite">
+          {state === 'uploading' ? `Uploading ${label}` : state === 'uploaded' ? `${label} received` : state === 'rejected' ? `${label} needs a new copy` : ''}
+        </span>
       </div>
       <div className="ui-doc-row__action">{action}</div>
     </li>

@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { Session } from '@supabase/supabase-js'
 import { createDocumentsUseCases } from '../../logic/usecases/documents'
 import { useToast } from '../../components/shared/ToastProvider'
-import type { ActiveUpload } from '../../components/shared/UploadProgressRow'
+import type { ActiveUpload } from '../applications/requiredDocuments'
 import { getDocumentLabel } from '../../../../packages/domain/documents'
 
 /**

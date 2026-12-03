@@ -63,7 +63,7 @@ export const prdf: TenantConfig = {
       // No existing "missing" semantic colour in the current app — this is a
       // reasonable neutral-but-branded choice, not an extraction. Flagged as
       // lower-confidence than the other three.
-      missing: { fg: '#64748b', bg: '#eff2ff', icon: 'upload' },
+      missing: { fg: '#475569', bg: '#eff2ff', icon: 'upload' }, // #64748b was 4.26:1 here (phase 6 axe)
     },
   },
 

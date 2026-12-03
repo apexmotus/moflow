@@ -5,8 +5,7 @@ import { BottomSheet } from '../../../../packages/ui-kit/components/BottomSheet'
 import { Button } from '../../../../packages/ui-kit/components/Button'
 import { Icon } from '../../../../packages/ui-kit/components/Icon'
 import { useMediaQuery } from '../../../../packages/ui-kit/hooks/useMediaQuery'
-import { docFileName } from '../../components/shared/ApplicationReview'
-import { checkFile } from './requiredDocuments'
+import { checkFile, docFileName } from './requiredDocuments'
 
 type UploadSheetProps = {
   open: boolean

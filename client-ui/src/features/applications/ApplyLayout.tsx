@@ -6,6 +6,7 @@ import { useCalculator } from '../../contexts/CalculatorContext'
 import { CardSkeleton } from '../../components/shared/Skeletons'
 import { useApplicationDraft, type DraftApi } from './useApplicationDraft'
 import { ROUTE_STEP, firstIncomplete, type ApplyRoute } from './chapters'
+import { activeTenant } from '../../../../packages/tenant-config'
 
 type ApplyLayoutProps = {
   session: Session
@@ -47,7 +48,14 @@ export function ApplyLayout({ session }: ApplyLayoutProps) {
     return <Navigate to={`${pathname}?draft=${draft.draftId}`} replace />
   }
 
-  return <Outlet context={draft} />
+  // Keyed by path so each chapter animates in (spec §5.9). The CSS only
+  // animates under prefers-reduced-motion: no-preference.
+  const transition = activeTenant().motion.wizardTransition
+  return (
+    <div key={pathname} className={transition === 'none' ? undefined : `apply-transition apply-transition--${transition}`}>
+      <Outlet context={draft} />
+    </div>
+  )
 }
 
 export function useDraft(): DraftApi {
